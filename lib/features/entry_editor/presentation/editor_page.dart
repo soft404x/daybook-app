@@ -16,10 +16,13 @@ class EditorPage extends StatefulWidget {
     super.key,
     required this.repository,
     this.id,
+    this.selectedDate,
+    this.folderId,
     this.prompt = false,
   });
   final JournalRepository repository;
-  final int? id;
+  final int? id, folderId;
+  final DateTime? selectedDate;
   final bool prompt;
   @override
   State<EditorPage> createState() => _EditorPageState();
@@ -48,7 +51,12 @@ class _EditorPageState extends State<EditorPage> {
         return const Scaffold(body: NoteSkeleton());
       }
       return BlocProvider(
-        create: (_) => EditorCubit(widget.repository, result.data),
+        create: (_) => EditorCubit(
+          widget.repository,
+          result.data,
+          selectedDate: widget.selectedDate,
+          folderId: widget.folderId,
+        ),
         child: _Editor(widget.prompt),
       );
     },

@@ -20,6 +20,26 @@ class JournalRepository {
               ..where(db.collections.isLocked.equals(false)),
           ));
 
+  Stream<Map<Entry, Set<String>>> searchable() {
+    final e = db.entries, l = db.entryTags, t = db.tags;
+    final query =
+        db.select(e).join([
+            leftOuterJoin(l, l.entryId.equalsExp(e.id), useColumns: false),
+            leftOuterJoin(t, t.id.equalsExp(l.tagId)),
+          ])
+          ..where(_visible(e) & e.draft.equals(false))
+          ..orderBy([OrderingTerm.desc(e.createdAt), OrderingTerm.desc(e.id)]);
+    return query.watch().map((rows) {
+      final result = <Entry, Set<String>>{};
+      for (final row in rows) {
+        final tags = result.putIfAbsent(row.readTable(e), () => <String>{});
+        final tag = row.readTableOrNull(t);
+        if (tag != null) tags.add(tag.name);
+      }
+      return result;
+    });
+  }
+
   Stream<List<Entry>> timeline() =>
       (db.select(db.entries)
             ..where(_visible)

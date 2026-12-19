@@ -94,5 +94,40 @@
         "type": "String"
       }
     }
+  },
+  "today": "Today",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "emptyDay": "No entries for this day.",
+  "collections": "Collections",
+  "searchHint": "Search entries, tags, moods",
+  "all": "All",
+  "tags": "Tags",
+  "locked": "Locked",
+  "newFolder": "New folder",
+  "folderName": "Folder name",
+  "editFolder": "Edit folder",
+  "deleteFolder": "Delete folder",
+  "keepEntries": "Your entries will stay in Journal.",
+  "move": "Move to folder",
+  "unfiled": "No folder",
+  "sort": "Sort",
+  "byName": "Name",
+  "byCount": "Most entries",
+  "newest": "Newest first",
+  "oldest": "Oldest first",
+  "noMatches": "No matching entries.",
+  "clearFilter": "Clear filters",
+  "emptyFolder": "No entries in this folder yet.",
+  "duplicateFolder": "That name is already in use.",
+  "protected": "Locked items require authentication.",
+  "noLocked": "No locked items.",
+  "entryCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@entryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

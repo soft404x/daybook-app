@@ -2,6 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../features/calendar/presentation/calendar_cubit.dart';
+import '../../features/calendar/presentation/calendar_page.dart';
+import '../../features/collections/presentation/collections_cubit.dart';
+import '../../features/collections/presentation/collections_page.dart';
+import '../../shared/models/note.dart';
+import '../../shared/widgets/journal_ui.dart';
 import '../../features/entry_editor/presentation/editor_page.dart';
 import '../../features/journal/presentation/journal_cubit.dart';
 import '../../features/journal/presentation/journal_page.dart';
@@ -23,9 +29,7 @@ GoRouter createRouter(GetIt services) => GoRouter(
     ShellRoute(
       builder: (context, state, child) => Scaffold(
         body: child,
-        floatingActionButton:
-            state.uri.path == DaybookTab.journal.path ||
-                state.uri.path == DaybookTab.calendar.path
+        floatingActionButton: state.uri.path == DaybookTab.journal.path
             ? FloatingActionButton(
                 tooltip: context.strings.newEntry,
                 onPressed: () => context.push('/write'),
@@ -35,11 +39,27 @@ GoRouter createRouter(GetIt services) => GoRouter(
         bottomNavigationBar: DaybookNavBar(
           selected: DaybookTab.values.firstWhere(
             (tab) => tab.path == state.uri.path,
+            orElse: () => DaybookTab.journal,
           ),
           onSelected: (tab) => context.go(tab.path),
         ),
       ),
       routes: [
+        GoRoute(
+          path: '/collections',
+          builder: (context, state) {
+            final labels = {
+              for (final mood in Mood.values) mood: context.moodName(mood),
+            };
+            return BlocProvider(
+              key: ValueKey(context.strings.localeName),
+              create: (_) => CollectionsCubit(services(), services(), labels),
+              child: CollectionsPage(
+                focus: state.uri.queryParameters['search'] == 'true',
+              ),
+            );
+          },
+        ),
         for (final tab in DaybookTab.values)
           GoRoute(
             path: tab.path,
@@ -48,6 +68,11 @@ GoRouter createRouter(GetIt services) => GoRouter(
                   ? BlocProvider(
                       create: (_) => JournalCubit(services(), services()),
                       child: const JournalPage(),
+                    )
+                  : tab == DaybookTab.calendar
+                  ? BlocProvider(
+                      create: (_) => CalendarCubit(services()),
+                      child: const CalendarPage(),
                     )
                   : _Placeholder(tab),
             ),
@@ -59,12 +84,17 @@ GoRouter createRouter(GetIt services) => GoRouter(
       builder: (_, state) => EditorPage(
         repository: services(),
         id: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+        selectedDate: DateTime.tryParse(
+          state.uri.queryParameters['date'] ?? '',
+        ),
+        folderId: int.tryParse(state.uri.queryParameters['folder'] ?? ''),
         prompt: state.uri.queryParameters['prompt'] == 'true',
       ),
     ),
     GoRoute(
       path: '/entry/:id',
       builder: (_, state) => EntryDetail(
+        folders: services(),
         repository: services(),
         id: int.tryParse(state.pathParameters['id']!) ?? -1,
       ),

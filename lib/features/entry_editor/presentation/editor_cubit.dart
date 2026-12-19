@@ -12,8 +12,12 @@ import '../../journal/data/journal_repository.dart';
 enum SaveState { clean, dirty, saved, busy, failed, photoError, done }
 
 class EditorCubit extends Cubit<({SaveState status, int revision})> {
-  EditorCubit(this.repository, EntryDetails? initial)
-    : super((status: SaveState.clean, revision: 0)) {
+  EditorCubit(
+    this.repository,
+    EntryDetails? initial, {
+    DateTime? selectedDate,
+    int? folderId,
+  }) : super((status: SaveState.clean, revision: 0)) {
     final entry = initial?.entry;
     originalId = entry == null
         ? null
@@ -21,8 +25,20 @@ class EditorCubit extends Cubit<({SaveState status, int revision})> {
         ? entry.draftOf
         : entry.id;
     draftId = entry?.draft == true ? entry!.id : null;
-    collectionId = entry?.collectionId;
-    date = entry?.createdAt ?? DateTime.now();
+    collectionId = entry == null ? folderId : entry.collectionId;
+    final now = DateTime.now();
+    date =
+        entry?.createdAt ??
+        (selectedDate == null
+            ? now
+            : DateTime(
+                selectedDate.year,
+                selectedDate.month,
+                selectedDate.day,
+                now.hour,
+                now.minute,
+                now.second,
+              ));
     title = entry?.title ?? '';
     body = entry?.body ?? '';
     mood = entry?.mood;

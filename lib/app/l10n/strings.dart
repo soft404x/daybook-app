@@ -537,6 +537,174 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Entry photo'**
   String get entryPhoto;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @emptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries for this day.'**
+  String get emptyDay;
+
+  /// No description provided for @collections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get collections;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search entries, tags, moods'**
+  String get searchHint;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tags;
+
+  /// No description provided for @locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get locked;
+
+  /// No description provided for @newFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get newFolder;
+
+  /// No description provided for @folderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderName;
+
+  /// No description provided for @editFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit folder'**
+  String get editFolder;
+
+  /// No description provided for @deleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get deleteFolder;
+
+  /// No description provided for @keepEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entries will stay in Journal.'**
+  String get keepEntries;
+
+  /// No description provided for @move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get move;
+
+  /// No description provided for @unfiled.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get unfiled;
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// No description provided for @byName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get byName;
+
+  /// No description provided for @byCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Most entries'**
+  String get byCount;
+
+  /// No description provided for @newest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get newest;
+
+  /// No description provided for @oldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get oldest;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching entries.'**
+  String get noMatches;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilter;
+
+  /// No description provided for @emptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries in this folder yet.'**
+  String get emptyFolder;
+
+  /// No description provided for @duplicateFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'That name is already in use.'**
+  String get duplicateFolder;
+
+  /// No description provided for @protected.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked items require authentication.'**
+  String get protected;
+
+  /// No description provided for @noLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'No locked items.'**
+  String get noLocked;
+
+  /// No description provided for @entryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
+  String entryCount(int count);
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

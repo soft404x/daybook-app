@@ -242,4 +242,96 @@ class StringsEn extends Strings {
 
   @override
   String get entryPhoto => 'Entry photo';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get emptyDay => 'No entries for this day.';
+
+  @override
+  String get collections => 'Collections';
+
+  @override
+  String get searchHint => 'Search entries, tags, moods';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get tags => 'Tags';
+
+  @override
+  String get locked => 'Locked';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get folderName => 'Folder name';
+
+  @override
+  String get editFolder => 'Edit folder';
+
+  @override
+  String get deleteFolder => 'Delete folder';
+
+  @override
+  String get keepEntries => 'Your entries will stay in Journal.';
+
+  @override
+  String get move => 'Move to folder';
+
+  @override
+  String get unfiled => 'No folder';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get byName => 'Name';
+
+  @override
+  String get byCount => 'Most entries';
+
+  @override
+  String get newest => 'Newest first';
+
+  @override
+  String get oldest => 'Oldest first';
+
+  @override
+  String get noMatches => 'No matching entries.';
+
+  @override
+  String get clearFilter => 'Clear filters';
+
+  @override
+  String get emptyFolder => 'No entries in this folder yet.';
+
+  @override
+  String get duplicateFolder => 'That name is already in use.';
+
+  @override
+  String get protected => 'Locked items require authentication.';
+
+  @override
+  String get noLocked => 'No locked items.';
+
+  @override
+  String entryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
 }

@@ -52,6 +52,10 @@ class DaybookTokens extends ThemeExtension<DaybookTokens> {
       toolbar = 60.0,
       smallFace = 18.0,
       bottomSpace = 96.0;
+  static const dayCircle = 38.0,
+      folderHeight = 118.0,
+      dash = 6.0,
+      dayText = 14.0;
   static const chip = Color(0xafffffff);
   static const navHeight = 30.0, navGap = 3.0, navBottom = 20.0;
   static const shadow = BoxShadow(

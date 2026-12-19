@@ -195,4 +195,84 @@ void main() {
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });
+
+  testWidgets(
+    'Create a folder, write inside it, find the entry and move it out',
+    (tester) async {
+      await launch(tester);
+      Future<void> tap(Finder f) async {
+        await tester.ensureVisible(f);
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.text('Folders'));
+      await tap(find.text('New folder'));
+      await tester.enterText(find.byType(TextFormField), 'Ideas');
+      await tester.pumpAndSettle();
+      await tap(find.text('Save'));
+      expect(find.byType(AlertDialog), findsNothing);
+      await tap(find.text('Ideas'));
+      await tap(find.byType(FloatingActionButton));
+      await tester.enterText(find.byType(TextFormField).first, 'Morning pages');
+      await tester.pumpAndSettle();
+      await tap(find.text('Save'));
+      expect(find.text('Morning pages'), findsOneWidget);
+      await tap(find.byTooltip('Back'));
+      expect(find.text('1 entry'), findsOneWidget);
+      await tap(find.text('Journal'));
+      await tap(find.byTooltip('Search'));
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      await tester.enterText(find.byType(TextField), 'MORNING');
+      await tester.pumpAndSettle();
+      await tap(find.text('Morning pages'));
+      await tap(find.byTooltip('More options'));
+      await tap(find.text('Move to folder'));
+      await tap(find.text('No folder'));
+      await tap(find.byTooltip('Back'));
+      await tap(find.byTooltip('Clear filters'));
+      expect(find.text('0 entries'), findsOneWidget);
+      await unmount(tester);
+    },
+  );
+  testWidgets('Calendar writes to the selected day and follows month changes', (
+    tester,
+  ) async {
+    await launch(tester);
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('12'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Chosen day');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chosen day'), findsOneWidget);
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chosen day'), findsNothing);
+    await unmount(tester);
+  });
+  testWidgets('Calendar and Collections use Khmer at double text size', (
+    tester,
+  ) async {
+    await launch(tester, compact: true);
+    final router = GoRouter.of(tester.element(find.byType(DaybookNavBar)));
+    for (final path in ['/calendar', '/collections']) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+    await unmount(tester);
+  });
 }

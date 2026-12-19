@@ -7,9 +7,17 @@ import '../../../shared/widgets/controls.dart';
 import '../../../shared/widgets/journal_ui.dart';
 import '../../../shared/widgets/notes.dart';
 import '../data/journal_repository.dart';
+import '../../collections/data/collection_repository.dart';
+import '../../collections/presentation/folder_actions.dart';
 
 class EntryDetail extends StatefulWidget {
-  const EntryDetail({super.key, required this.id, required this.repository});
+  const EntryDetail({
+    super.key,
+    required this.id,
+    required this.folders,
+    required this.repository,
+  });
+  final CollectionRepository folders;
   final int id;
   final JournalRepository repository;
   @override
@@ -93,8 +101,17 @@ class _EntryDetailState extends State<EntryDetail> {
                       PopupMenuButton<String>(
                         tooltip: s.more,
                         icon: const DaybookIcon('more'),
-                        onSelected: (_) => remove(),
+                        onSelected: (action) async {
+                          if (action == 'delete') {
+                            await remove();
+                          } else if (entry != null) {
+                            await moveEntry(context, widget.folders, entry);
+                            if (mounted) reload();
+                          }
+                        },
                         itemBuilder: (_) => [
+                          if (entry != null)
+                            PopupMenuItem(value: 'move', child: Text(s.move)),
                           PopupMenuItem(
                             value: 'delete',
                             child: Text(s.deleteEntry),

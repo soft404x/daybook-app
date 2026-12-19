@@ -236,4 +236,91 @@ class StringsKm extends Strings {
 
   @override
   String get entryPhoto => 'រូបថតកំណត់ហេតុ';
+
+  @override
+  String get today => 'ថ្ងៃនេះ';
+
+  @override
+  String get previousMonth => 'ខែមុន';
+
+  @override
+  String get nextMonth => 'ខែក្រោយ';
+
+  @override
+  String get emptyDay => 'មិនមានកំណត់ហេតុសម្រាប់ថ្ងៃនេះទេ។';
+
+  @override
+  String get collections => 'បណ្ដុំកំណត់ហេតុ';
+
+  @override
+  String get searchHint => 'ស្វែងរកកំណត់ហេតុ ស្លាក អារម្មណ៍';
+
+  @override
+  String get all => 'ទាំងអស់';
+
+  @override
+  String get tags => 'ស្លាក';
+
+  @override
+  String get locked => 'បានចាក់សោ';
+
+  @override
+  String get newFolder => 'ថតថ្មី';
+
+  @override
+  String get folderName => 'ឈ្មោះថត';
+
+  @override
+  String get editFolder => 'កែសម្រួលថត';
+
+  @override
+  String get deleteFolder => 'លុបថត';
+
+  @override
+  String get keepEntries => 'កំណត់ហេតុរបស់អ្នកនឹងនៅដដែល។';
+
+  @override
+  String get move => 'ផ្លាស់ទីទៅថត';
+
+  @override
+  String get unfiled => 'គ្មានថត';
+
+  @override
+  String get sort => 'តម្រៀប';
+
+  @override
+  String get byName => 'ឈ្មោះ';
+
+  @override
+  String get byCount => 'កំណត់ហេតុច្រើនជាងគេ';
+
+  @override
+  String get newest => 'ថ្មីបំផុតមុន';
+
+  @override
+  String get oldest => 'ចាស់បំផុតមុន';
+
+  @override
+  String get noMatches => 'គ្មានកំណត់ហេតុដែលត្រូវគ្នាទេ។';
+
+  @override
+  String get clearFilter => 'សម្អាតតម្រង';
+
+  @override
+  String get emptyFolder => 'មិនទាន់មានកំណត់ហេតុក្នុងថតនេះទេ។';
+
+  @override
+  String get duplicateFolder => 'ឈ្មោះនេះកំពុងប្រើរួចហើយ។';
+
+  @override
+  String get protected =>
+      'ត្រូវផ្ទៀងផ្ទាត់អត្តសញ្ញាណដើម្បីបើកធាតុដែលបានចាក់សោ។';
+
+  @override
+  String get noLocked => 'មិនមានធាតុដែលបានចាក់សោទេ។';
+
+  @override
+  String entryCount(int count) {
+    return '$count កំណត់ហេតុ';
+  }
 }
