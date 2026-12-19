@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.2
 
 dependencies:
+  drift: ^2.36.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.4
@@ -17,11 +18,14 @@ dependencies:
   go_router: ^18.2.1
   intl: ^0.20.3
   material_ui: ^1.1.0
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
 
 flutter:
   uses-material-design: true
@@ -35,3 +39,11 @@ flutter:
     - family: Noto Sans Khmer
       fonts:
         - asset: assets/fonts/Khmer.ttf
+
+# Host widget tests can use macOS SQLite without a binary download.
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        macos: system
+        default: sqlite3
