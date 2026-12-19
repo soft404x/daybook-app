@@ -8,9 +8,9 @@ import '../../features/reflection/data/reflection_repository.dart';
 import '../../features/insights/domain/statistics.dart';
 import '../router/router.dart';
 
-void configureServices(GetIt services) {
+void configureServices(GetIt services, {DaybookDatabase? database}) {
   services.registerLazySingleton<DaybookDatabase>(
-    DaybookDatabase.open,
+    () => database ?? DaybookDatabase.open(),
     dispose: (db) => db.close(),
   );
   services.registerLazySingleton(() => JournalRepository(services()));
@@ -19,7 +19,7 @@ void configureServices(GetIt services) {
   services.registerSingleton(const CurrentStreak());
   services.registerSingleton(const CalculateStatistics());
   services.registerLazySingleton<GoRouter>(
-    createRouter,
+    () => createRouter(services),
     dispose: (router) => router.dispose(),
   );
 }

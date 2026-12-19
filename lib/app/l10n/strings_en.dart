@@ -104,4 +104,142 @@ class StringsEn extends Strings {
 
   @override
   String get color => 'Note color';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get voice => 'Voice';
+
+  @override
+  String get moods => 'Moods';
+
+  @override
+  String get folders => 'Folders';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get newEntry => 'New entry';
+
+  @override
+  String get editEntry => 'Edit entry';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get write => 'Tap to write. One minute is enough.';
+
+  @override
+  String get titleHint => 'Title';
+
+  @override
+  String get bodyHint => 'How was your day?';
+
+  @override
+  String words(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words',
+      one: '1 word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addTag => 'Add tag';
+
+  @override
+  String removeTag(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get draft => 'Draft';
+
+  @override
+  String get draftSaved => 'Draft saved';
+
+  @override
+  String get discard => 'Discard draft';
+
+  @override
+  String get deleteEntry => 'Delete entry';
+
+  @override
+  String get confirmDelete => 'This cannot be undone.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get readError => 'Couldn’t open your journal.';
+
+  @override
+  String get writeError => 'Couldn’t save your changes.';
+
+  @override
+  String get photo => 'Add photo';
+
+  @override
+  String get photoError => 'Choose a readable image under 10 MB.';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get entryLock => 'Lock entry';
+
+  @override
+  String get share => 'Share entry text';
+
+  @override
+  String get shareError => 'Couldn’t open sharing.';
+
+  @override
+  String get more => 'More options';
+
+  @override
+  String get untitled => 'Untitled';
+
+  @override
+  String get weekly => 'Weekly reflection';
+
+  @override
+  String get ready => 'Your week is ready';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get fromReflection => 'From your reflection';
+
+  @override
+  String get onDevice => 'On-device reflection';
+
+  @override
+  String get noMood => 'No mood recorded yet';
+
+  @override
+  String streakLabel(int count) {
+    return '$count day streak';
+  }
+
+  @override
+  String get entryPhoto => 'Entry photo';
 }

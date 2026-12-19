@@ -1,4 +1,7 @@
-import "dart:async";
+import 'dart:async';
+
+import 'package:daybook/core/db/database.dart';
+import 'package:drift/native.dart';
 
 import 'package:daybook/app/di/services.dart';
 import 'package:daybook/app/l10n/strings.dart';
@@ -39,13 +42,22 @@ void main() {
         : Brightness.light;
     d.textScaleFactorTestValue = compact ? 2 : 1;
     final services = GetIt.asNewInstance();
-    configureServices(services);
+    configureServices(
+      services,
+      database: DaybookDatabase(NativeDatabase.memory()),
+    );
     addTearDown(() async {
       tester.view.reset();
       d.clearAllTestValues();
       await services.reset();
     });
     await tester.pumpWidget(MainApp(router: services<GoRouter>()));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    // Drift releases its stream queries on the next event loop turn.
     await tester.pumpAndSettle();
   }
 
@@ -72,6 +84,7 @@ void main() {
       expect(find.text(title), findsNWidgets(2));
       expect(tester.getSize(nav).height, 84);
     }
+    await unmount(tester);
   });
   testWidgets('Gallery previews update locally and back returns to Journal', (
     tester,
@@ -101,6 +114,7 @@ void main() {
     await tester.tap(find.byTooltip("Back"));
     await tester.pumpAndSettle();
     expect(find.byType(DaybookNavBar), findsOneWidget);
+    await unmount(tester);
   });
   testWidgets('Small phone with Khmer, dark mode and double text size', (
     tester,
@@ -119,5 +133,66 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('Write, autosave, resume, publish, edit and delete', (
+    tester,
+  ) async {
+    await launch(tester);
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byTooltip('New entry'));
+    await tester.enterText(find.byType(TextFormField).first, 'First note');
+    await tester.enterText(find.byType(TextFormField).last, 'A calm morning');
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.text('Draft saved'), findsOneWidget);
+    await tap(find.byTooltip('Close'));
+    expect(find.text('Draft'), findsOneWidget);
+    await tap(find.text('First note'));
+    expect(find.text('A calm morning'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Pink'));
+    await tap(find.text('Good'));
+    await tap(find.text('Add tag'));
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'gratitude',
+    );
+    await tap(find.text('Add'));
+    await tap(find.text('Save'));
+    expect(find.text('Draft'), findsNothing);
+    await tap(find.text('First note'));
+    expect(find.text('#gratitude'), findsOneWidget);
+    expect(find.text('Good'), findsOneWidget);
+    await tap(find.text('Edit entry'));
+    await tester.enterText(find.byType(TextFormField).first, 'Edited note');
+    await tap(find.text('Save'));
+    expect(find.text('Edited note'), findsOneWidget);
+    await tap(find.byTooltip('More options'));
+    await tap(find.text('Delete entry'));
+    await tap(find.text('Delete'));
+    expect(find.text('Edited note'), findsNothing);
+    expect(find.byType(DaybookNavBar), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('Khmer editor fits small screens with the keyboard visible', (
+    tester,
+  ) async {
+    await launch(tester, compact: true);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
   });
 }

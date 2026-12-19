@@ -104,4 +104,136 @@ class StringsKm extends Strings {
 
   @override
   String get color => 'ពណ៌ក្រដាស';
+
+  @override
+  String get notes => 'កំណត់ត្រា';
+
+  @override
+  String get voice => 'សំឡេង';
+
+  @override
+  String get moods => 'អារម្មណ៍';
+
+  @override
+  String get folders => 'ថត';
+
+  @override
+  String get search => 'ស្វែងរក';
+
+  @override
+  String get newEntry => 'កំណត់ហេតុថ្មី';
+
+  @override
+  String get editEntry => 'កែសម្រួល';
+
+  @override
+  String get save => 'រក្សាទុក';
+
+  @override
+  String get write => 'ប៉ះដើម្បីសរសេរ។ មួយនាទីគឺគ្រប់គ្រាន់។';
+
+  @override
+  String get titleHint => 'ចំណងជើង';
+
+  @override
+  String get bodyHint => 'តើថ្ងៃនេះយ៉ាងម៉េចដែរ?';
+
+  @override
+  String words(int count) {
+    return '$count ពាក្យ';
+  }
+
+  @override
+  String get addTag => 'បន្ថែមស្លាក';
+
+  @override
+  String removeTag(String name) {
+    return 'លុប $name';
+  }
+
+  @override
+  String get tagName => 'ឈ្មោះស្លាក';
+
+  @override
+  String get add => 'បន្ថែម';
+
+  @override
+  String get draft => 'ព្រាង';
+
+  @override
+  String get draftSaved => 'បានរក្សាទុកព្រាង';
+
+  @override
+  String get discard => 'លុបព្រាង';
+
+  @override
+  String get deleteEntry => 'លុបកំណត់ហេតុ';
+
+  @override
+  String get confirmDelete => 'សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។';
+
+  @override
+  String get delete => 'លុប';
+
+  @override
+  String get cancel => 'បោះបង់';
+
+  @override
+  String get retry => 'ព្យាយាមម្ដងទៀត';
+
+  @override
+  String get readError => 'មិនអាចបើកកំណត់ហេតុបានទេ។';
+
+  @override
+  String get writeError => 'មិនអាចរក្សាទុកការផ្លាស់ប្ដូរបានទេ។';
+
+  @override
+  String get photo => 'បន្ថែមរូបថត';
+
+  @override
+  String get photoError => 'សូមជ្រើសរូបភាពដែលអាចអានបាន និងតូចជាង ១០ MB។';
+
+  @override
+  String get removePhoto => 'លុបរូបថត';
+
+  @override
+  String get entryLock => 'ចាក់សោកំណត់ហេតុ';
+
+  @override
+  String get share => 'ចែករំលែកអត្ថបទ';
+
+  @override
+  String get shareError => 'មិនអាចបើកការចែករំលែកបានទេ។';
+
+  @override
+  String get more => 'ជម្រើសបន្ថែម';
+
+  @override
+  String get untitled => 'គ្មានចំណងជើង';
+
+  @override
+  String get weekly => 'ការឆ្លុះបញ្ចាំងប្រចាំសប្ដាហ៍';
+
+  @override
+  String get ready => 'សប្ដាហ៍របស់អ្នករួចរាល់ហើយ';
+
+  @override
+  String get tomorrow => 'ថ្ងៃស្អែក';
+
+  @override
+  String get fromReflection => 'ពីការឆ្លុះបញ្ចាំងរបស់អ្នក';
+
+  @override
+  String get onDevice => 'ការឆ្លុះបញ្ចាំងលើឧបករណ៍';
+
+  @override
+  String get noMood => 'មិនទាន់មានអារម្មណ៍ដែលបានកត់ត្រា';
+
+  @override
+  String streakLabel(int count) {
+    return '$count ថ្ងៃជាប់គ្នា';
+  }
+
+  @override
+  String get entryPhoto => 'រូបថតកំណត់ហេតុ';
 }

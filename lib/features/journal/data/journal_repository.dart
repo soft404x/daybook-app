@@ -4,6 +4,8 @@ import '../../../core/db/database.dart';
 import '../../../shared/models/note.dart';
 import '../../insights/domain/statistics.dart';
 
+typedef EntryDetails = ({Entry entry, List<String> tags, Uint8List? photo});
+
 class JournalRepository {
   JournalRepository(this.db);
   final DaybookDatabase db;
@@ -17,6 +19,33 @@ class JournalRepository {
               ..addColumns([db.collections.id])
               ..where(db.collections.isLocked.equals(false)),
           ));
+
+  Stream<List<Entry>> timeline() =>
+      (db.select(db.entries)
+            ..where(_visible)
+            ..orderBy([
+              (e) => OrderingTerm.desc(e.draft),
+              (e) => OrderingTerm.desc(e.createdAt),
+              (e) => OrderingTerm.desc(e.id),
+            ]))
+          .watch();
+
+  Future<EntryDetails> load(int id, {bool resume = false}) => db.transaction(
+    () async {
+      final original = await get(id);
+      if (original == null) throw StateError('Unavailable entry');
+      final edit = resume && !original.draft
+          ? await (db.select(db.entries)
+                  ..where((e) => e.draftOf.equals(id) & _visible(e)))
+                .getSingleOrNull()
+          : null;
+      final entry = edit ?? original;
+      final photo = await (db.select(
+        db.entryPhotos,
+      )..where((p) => p.entryId.equals(entry.id))).getSingleOrNull();
+      return (entry: entry, tags: await tagsFor(entry.id), photo: photo?.bytes);
+    },
+  );
 
   Stream<List<Entry>> watch({
     bool drafts = false,
@@ -79,8 +108,24 @@ class JournalRepository {
     DateTime? createdAt,
     int? collectionId,
     bool draft = false,
+    int? draftOf,
+    int? replaceDraft,
+    Value<Uint8List?> photo = const Value.absent(),
     Iterable<String> tags = const [],
   }) => db.transaction(() async {
+    if (draftOf != null && (!draft || (await get(draftOf))?.draft != false)) {
+      throw StateError('Invalid draft source');
+    }
+    if (replaceDraft != null) {
+      final old = await get(replaceDraft);
+      if (draft ||
+          old == null ||
+          !old.draft ||
+          old.draftOf != id ||
+          id == null) {
+        throw StateError('Invalid edit draft');
+      }
+    }
     final previous = id == null ? null : await get(id);
     if (id != null && previous == null) throw StateError('Entry unavailable');
     if (collectionId != null) {
@@ -101,6 +146,7 @@ class JournalRepository {
       updatedAt: now,
       collectionId: Value(collectionId),
       draft: Value(draft),
+      draftOf: Value(draftOf),
       aiReflection:
           previous?.body == body &&
               previous?.title == title &&
@@ -133,6 +179,28 @@ class JournalRepository {
             EntryTagsCompanion.insert(entryId: entryId, tagId: tag.id),
             mode: InsertMode.insertOrIgnore,
           );
+    }
+    if (photo.present) {
+      final bytes = photo.value;
+      if (bytes == null) {
+        await (db.delete(
+          db.entryPhotos,
+        )..where((p) => p.entryId.equals(entryId))).go();
+      } else {
+        await db
+            .into(db.entryPhotos)
+            .insertOnConflictUpdate(
+              EntryPhotosCompanion.insert(
+                entryId: Value(entryId),
+                bytes: bytes,
+              ),
+            );
+      }
+    }
+    if (replaceDraft != null) {
+      await (db.delete(
+        db.entries,
+      )..where((e) => e.id.equals(replaceDraft))).go();
     }
     await _pruneTags();
     return entryId;

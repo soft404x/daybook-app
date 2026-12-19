@@ -285,6 +285,258 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Note color'**
   String get color;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get voice;
+
+  /// No description provided for @moods.
+  ///
+  /// In en, this message translates to:
+  /// **'Moods'**
+  String get moods;
+
+  /// No description provided for @folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get folders;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @newEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get newEntry;
+
+  /// No description provided for @editEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entry'**
+  String get editEntry;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @write.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to write. One minute is enough.'**
+  String get write;
+
+  /// No description provided for @titleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleHint;
+
+  /// No description provided for @bodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your day?'**
+  String get bodyHint;
+
+  /// No description provided for @words.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 word} other{{count} words}}'**
+  String words(int count);
+
+  /// No description provided for @addTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get addTag;
+
+  /// No description provided for @removeTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeTag(String name);
+
+  /// No description provided for @tagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagName;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get draft;
+
+  /// No description provided for @draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get draftSaved;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard draft'**
+  String get discard;
+
+  /// No description provided for @deleteEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get deleteEntry;
+
+  /// No description provided for @confirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get confirmDelete;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @readError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open your journal.'**
+  String get readError;
+
+  /// No description provided for @writeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save your changes.'**
+  String get writeError;
+
+  /// No description provided for @photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get photo;
+
+  /// No description provided for @photoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a readable image under 10 MB.'**
+  String get photoError;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @entryLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock entry'**
+  String get entryLock;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share entry text'**
+  String get share;
+
+  /// No description provided for @shareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open sharing.'**
+  String get shareError;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get more;
+
+  /// No description provided for @untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get untitled;
+
+  /// No description provided for @weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly reflection'**
+  String get weekly;
+
+  /// No description provided for @ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week is ready'**
+  String get ready;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @fromReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'From your reflection'**
+  String get fromReflection;
+
+  /// No description provided for @onDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device reflection'**
+  String get onDevice;
+
+  /// No description provided for @noMood.
+  ///
+  /// In en, this message translates to:
+  /// **'No mood recorded yet'**
+  String get noMood;
+
+  /// No description provided for @streakLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} day streak'**
+  String streakLabel(int count);
+
+  /// No description provided for @entryPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry photo'**
+  String get entryPhoto;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

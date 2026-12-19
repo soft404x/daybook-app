@@ -25,14 +25,14 @@ void main() {
     tearDown(() => db.close());
 
     test(
-      'version 1 creates an empty journal with foreign keys enabled',
+      'version 2 creates an empty journal with foreign keys enabled',
       () async {
         expect(
           (await db.customSelect('PRAGMA user_version').getSingle())
               .data
               .values
               .single,
-          1,
+          2,
         );
         expect(
           (await db.customSelect('PRAGMA foreign_keys').getSingle())

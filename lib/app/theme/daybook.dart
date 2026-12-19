@@ -44,6 +44,15 @@ class DaybookTokens extends ThemeExtension<DaybookTokens> {
       swatch = 28.0,
       ring = 36.0,
       stroke = 2.0;
+  static const gap = 10.0,
+      pageFold = 34.0,
+      pageInset = 18.0,
+      editorHeight = 210.0,
+      photoHeight = 240.0,
+      toolbar = 60.0,
+      smallFace = 18.0,
+      bottomSpace = 96.0;
+  static const chip = Color(0xafffffff);
   static const navHeight = 30.0, navGap = 3.0, navBottom = 20.0;
   static const shadow = BoxShadow(
     color: Color(0x23000000),
@@ -120,6 +129,8 @@ ThemeData daybookTheme(Brightness brightness) {
     extensions: [t],
     scaffoldBackgroundColor: t.background,
     textTheme: base.textTheme.copyWith(
+      headlineSmall: style(24, FontWeight.w700),
+      titleLarge: style(26, FontWeight.w700),
       headlineMedium: style(28, FontWeight.w700),
       titleMedium: style(17, FontWeight.w600),
       titleSmall: style(15, FontWeight.w600),

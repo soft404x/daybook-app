@@ -1,4 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+
+import '../../features/entry_editor/presentation/editor_page.dart';
+import '../../features/journal/presentation/journal_cubit.dart';
+import '../../features/journal/presentation/journal_page.dart';
+import '../../features/journal/presentation/entry_detail.dart';
+import '../../shared/widgets/controls.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,13 +16,22 @@ import '../theme/daybook.dart';
 import '../widgetbook.dart';
 
 const galleryPath = '/widgetbook';
-GoRouter createRouter() => GoRouter(
+GoRouter createRouter(GetIt services) => GoRouter(
   initialLocation: DaybookTab.journal.path,
   routes: [
     GoRoute(path: '/', redirect: (_, _) => DaybookTab.journal.path),
     ShellRoute(
       builder: (context, state, child) => Scaffold(
         body: child,
+        floatingActionButton:
+            state.uri.path == DaybookTab.journal.path ||
+                state.uri.path == DaybookTab.calendar.path
+            ? FloatingActionButton(
+                tooltip: context.strings.newEntry,
+                onPressed: () => context.push('/write'),
+                child: const DaybookIcon('plus', color: DaybookTokens.white),
+              )
+            : null,
         bottomNavigationBar: DaybookNavBar(
           selected: DaybookTab.values.firstWhere(
             (tab) => tab.path == state.uri.path,
@@ -25,9 +43,31 @@ GoRouter createRouter() => GoRouter(
         for (final tab in DaybookTab.values)
           GoRoute(
             path: tab.path,
-            pageBuilder: (_, _) => NoTransitionPage(child: _Placeholder(tab)),
+            pageBuilder: (_, _) => NoTransitionPage(
+              child: tab == DaybookTab.journal
+                  ? BlocProvider(
+                      create: (_) => JournalCubit(services(), services()),
+                      child: const JournalPage(),
+                    )
+                  : _Placeholder(tab),
+            ),
           ),
       ],
+    ),
+    GoRoute(
+      path: '/write',
+      builder: (_, state) => EditorPage(
+        repository: services(),
+        id: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+        prompt: state.uri.queryParameters['prompt'] == 'true',
+      ),
+    ),
+    GoRoute(
+      path: '/entry/:id',
+      builder: (_, state) => EntryDetail(
+        repository: services(),
+        id: int.tryParse(state.pathParameters['id']!) ?? -1,
+      ),
     ),
     if (kDebugMode)
       GoRoute(path: galleryPath, builder: (_, _) => const Widgetbook()),
@@ -48,14 +88,6 @@ class _Placeholder extends StatelessWidget {
           context.strings.pending,
           style: context.type.bodyLarge!.copyWith(color: context.tokens.muted),
         ),
-        if (kDebugMode && tab == DaybookTab.journal)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: () => context.push(galleryPath),
-              child: Text(context.strings.gallery),
-            ),
-          ),
       ],
     ),
   );

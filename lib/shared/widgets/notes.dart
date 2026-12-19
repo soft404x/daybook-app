@@ -10,11 +10,12 @@ class StickyNote extends StatelessWidget {
     super.key,
     required this.color,
     required this.child,
+    this.inset = DaybookTokens.md,
     this.foldSize = DaybookTokens.fold,
   });
   final NoteColor color;
   final Widget child;
-  final double foldSize;
+  final double inset, foldSize;
   @override
   Widget build(BuildContext context) {
     final (paper, fold) = DaybookTokens.papers[color]!;
@@ -27,7 +28,7 @@ class StickyNote extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: _Fold(foldSize, fold),
         child: Padding(
-          padding: const EdgeInsets.all(DaybookTokens.md),
+          padding: EdgeInsets.all(inset),
           child: DefaultTextStyle(
             style: context.type.bodyMedium!.copyWith(
               color: DaybookTokens.black,

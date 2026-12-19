@@ -427,6 +427,20 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _draftOfMeta = const VerificationMeta(
+    'draftOf',
+  );
+  @override
+  late final GeneratedColumn<int> draftOf = GeneratedColumn<int>(
+    'draft_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES entries (id) ON DELETE CASCADE',
+    ),
+  );
   static const VerificationMeta _draftMeta = const VerificationMeta('draft');
   @override
   late final GeneratedColumn<bool> draft = GeneratedColumn<bool>(
@@ -452,6 +466,7 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     isLocked,
     collectionId,
     aiReflection,
+    draftOf,
     draft,
   ];
   @override
@@ -525,6 +540,12 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         ),
       );
     }
+    if (data.containsKey('draft_of')) {
+      context.handle(
+        _draftOfMeta,
+        draftOf.isAcceptableOrUnknown(data['draft_of']!, _draftOfMeta),
+      );
+    }
     if (data.containsKey('draft')) {
       context.handle(
         _draftMeta,
@@ -584,6 +605,10 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         DriftSqlType.string,
         data['${effectivePrefix}ai_reflection'],
       ),
+      draftOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}draft_of'],
+      ),
       draft: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}draft'],
@@ -615,6 +640,7 @@ class Entry extends DataClass implements Insertable<Entry> {
   final bool isLocked;
   final int? collectionId;
   final String? aiReflection;
+  final int? draftOf;
   final bool draft;
   const Entry({
     required this.id,
@@ -627,6 +653,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     required this.isLocked,
     this.collectionId,
     this.aiReflection,
+    this.draftOf,
     required this.draft,
   });
   @override
@@ -652,6 +679,9 @@ class Entry extends DataClass implements Insertable<Entry> {
     if (!nullToAbsent || aiReflection != null) {
       map['ai_reflection'] = Variable<String>(aiReflection);
     }
+    if (!nullToAbsent || draftOf != null) {
+      map['draft_of'] = Variable<int>(draftOf);
+    }
     map['draft'] = Variable<bool>(draft);
     return map;
   }
@@ -672,6 +702,9 @@ class Entry extends DataClass implements Insertable<Entry> {
       aiReflection: aiReflection == null && nullToAbsent
           ? const Value.absent()
           : Value(aiReflection),
+      draftOf: draftOf == null && nullToAbsent
+          ? const Value.absent()
+          : Value(draftOf),
       draft: Value(draft),
     );
   }
@@ -696,6 +729,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       isLocked: serializer.fromJson<bool>(json['isLocked']),
       collectionId: serializer.fromJson<int?>(json['collectionId']),
       aiReflection: serializer.fromJson<String?>(json['aiReflection']),
+      draftOf: serializer.fromJson<int?>(json['draftOf']),
       draft: serializer.fromJson<bool>(json['draft']),
     );
   }
@@ -717,6 +751,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       'isLocked': serializer.toJson<bool>(isLocked),
       'collectionId': serializer.toJson<int?>(collectionId),
       'aiReflection': serializer.toJson<String?>(aiReflection),
+      'draftOf': serializer.toJson<int?>(draftOf),
       'draft': serializer.toJson<bool>(draft),
     };
   }
@@ -732,6 +767,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     bool? isLocked,
     Value<int?> collectionId = const Value.absent(),
     Value<String?> aiReflection = const Value.absent(),
+    Value<int?> draftOf = const Value.absent(),
     bool? draft,
   }) => Entry(
     id: id ?? this.id,
@@ -744,6 +780,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     isLocked: isLocked ?? this.isLocked,
     collectionId: collectionId.present ? collectionId.value : this.collectionId,
     aiReflection: aiReflection.present ? aiReflection.value : this.aiReflection,
+    draftOf: draftOf.present ? draftOf.value : this.draftOf,
     draft: draft ?? this.draft,
   );
   Entry copyWithCompanion(EntriesCompanion data) {
@@ -762,6 +799,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       aiReflection: data.aiReflection.present
           ? data.aiReflection.value
           : this.aiReflection,
+      draftOf: data.draftOf.present ? data.draftOf.value : this.draftOf,
       draft: data.draft.present ? data.draft.value : this.draft,
     );
   }
@@ -779,6 +817,7 @@ class Entry extends DataClass implements Insertable<Entry> {
           ..write('isLocked: $isLocked, ')
           ..write('collectionId: $collectionId, ')
           ..write('aiReflection: $aiReflection, ')
+          ..write('draftOf: $draftOf, ')
           ..write('draft: $draft')
           ..write(')'))
         .toString();
@@ -796,6 +835,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     isLocked,
     collectionId,
     aiReflection,
+    draftOf,
     draft,
   );
   @override
@@ -812,6 +852,7 @@ class Entry extends DataClass implements Insertable<Entry> {
           other.isLocked == this.isLocked &&
           other.collectionId == this.collectionId &&
           other.aiReflection == this.aiReflection &&
+          other.draftOf == this.draftOf &&
           other.draft == this.draft);
 }
 
@@ -826,6 +867,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   final Value<bool> isLocked;
   final Value<int?> collectionId;
   final Value<String?> aiReflection;
+  final Value<int?> draftOf;
   final Value<bool> draft;
   const EntriesCompanion({
     this.id = const Value.absent(),
@@ -838,6 +880,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.isLocked = const Value.absent(),
     this.collectionId = const Value.absent(),
     this.aiReflection = const Value.absent(),
+    this.draftOf = const Value.absent(),
     this.draft = const Value.absent(),
   });
   EntriesCompanion.insert({
@@ -851,6 +894,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.isLocked = const Value.absent(),
     this.collectionId = const Value.absent(),
     this.aiReflection = const Value.absent(),
+    this.draftOf = const Value.absent(),
     this.draft = const Value.absent(),
   }) : title = Value(title),
        body = Value(body),
@@ -868,6 +912,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Expression<bool>? isLocked,
     Expression<int>? collectionId,
     Expression<String>? aiReflection,
+    Expression<int>? draftOf,
     Expression<bool>? draft,
   }) {
     return RawValuesInsertable({
@@ -881,6 +926,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       if (isLocked != null) 'is_locked': isLocked,
       if (collectionId != null) 'collection_id': collectionId,
       if (aiReflection != null) 'ai_reflection': aiReflection,
+      if (draftOf != null) 'draft_of': draftOf,
       if (draft != null) 'draft': draft,
     });
   }
@@ -896,6 +942,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Value<bool>? isLocked,
     Value<int?>? collectionId,
     Value<String?>? aiReflection,
+    Value<int?>? draftOf,
     Value<bool>? draft,
   }) {
     return EntriesCompanion(
@@ -909,6 +956,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       isLocked: isLocked ?? this.isLocked,
       collectionId: collectionId ?? this.collectionId,
       aiReflection: aiReflection ?? this.aiReflection,
+      draftOf: draftOf ?? this.draftOf,
       draft: draft ?? this.draft,
     );
   }
@@ -950,6 +998,9 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     if (aiReflection.present) {
       map['ai_reflection'] = Variable<String>(aiReflection.value);
     }
+    if (draftOf.present) {
+      map['draft_of'] = Variable<int>(draftOf.value);
+    }
     if (draft.present) {
       map['draft'] = Variable<bool>(draft.value);
     }
@@ -969,7 +1020,207 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
           ..write('isLocked: $isLocked, ')
           ..write('collectionId: $collectionId, ')
           ..write('aiReflection: $aiReflection, ')
+          ..write('draftOf: $draftOf, ')
           ..write('draft: $draft')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EntryPhotosTable extends EntryPhotos
+    with TableInfo<$EntryPhotosTable, EntryPhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EntryPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entryIdMeta = const VerificationMeta(
+    'entryId',
+  );
+  @override
+  late final GeneratedColumn<int> entryId = GeneratedColumn<int>(
+    'entry_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES entries (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [entryId, bytes];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'entry_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EntryPhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entry_id')) {
+      context.handle(
+        _entryIdMeta,
+        entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
+      );
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entryId};
+  @override
+  EntryPhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EntryPhoto(
+      entryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entry_id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+    );
+  }
+
+  @override
+  $EntryPhotosTable createAlias(String alias) {
+    return $EntryPhotosTable(attachedDatabase, alias);
+  }
+}
+
+class EntryPhoto extends DataClass implements Insertable<EntryPhoto> {
+  final int entryId;
+  final Uint8List bytes;
+  const EntryPhoto({required this.entryId, required this.bytes});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entry_id'] = Variable<int>(entryId);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    return map;
+  }
+
+  EntryPhotosCompanion toCompanion(bool nullToAbsent) {
+    return EntryPhotosCompanion(entryId: Value(entryId), bytes: Value(bytes));
+  }
+
+  factory EntryPhoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EntryPhoto(
+      entryId: serializer.fromJson<int>(json['entryId']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entryId': serializer.toJson<int>(entryId),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+    };
+  }
+
+  EntryPhoto copyWith({int? entryId, Uint8List? bytes}) =>
+      EntryPhoto(entryId: entryId ?? this.entryId, bytes: bytes ?? this.bytes);
+  EntryPhoto copyWithCompanion(EntryPhotosCompanion data) {
+    return EntryPhoto(
+      entryId: data.entryId.present ? data.entryId.value : this.entryId,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntryPhoto(')
+          ..write('entryId: $entryId, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(entryId, $driftBlobEquality.hash(bytes));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EntryPhoto &&
+          other.entryId == this.entryId &&
+          $driftBlobEquality.equals(other.bytes, this.bytes));
+}
+
+class EntryPhotosCompanion extends UpdateCompanion<EntryPhoto> {
+  final Value<int> entryId;
+  final Value<Uint8List> bytes;
+  const EntryPhotosCompanion({
+    this.entryId = const Value.absent(),
+    this.bytes = const Value.absent(),
+  });
+  EntryPhotosCompanion.insert({
+    this.entryId = const Value.absent(),
+    required Uint8List bytes,
+  }) : bytes = Value(bytes);
+  static Insertable<EntryPhoto> custom({
+    Expression<int>? entryId,
+    Expression<Uint8List>? bytes,
+  }) {
+    return RawValuesInsertable({
+      if (entryId != null) 'entry_id': entryId,
+      if (bytes != null) 'bytes': bytes,
+    });
+  }
+
+  EntryPhotosCompanion copyWith({
+    Value<int>? entryId,
+    Value<Uint8List>? bytes,
+  }) {
+    return EntryPhotosCompanion(
+      entryId: entryId ?? this.entryId,
+      bytes: bytes ?? this.bytes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entryId.present) {
+      map['entry_id'] = Variable<int>(entryId.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntryPhotosCompanion(')
+          ..write('entryId: $entryId, ')
+          ..write('bytes: $bytes')
           ..write(')'))
         .toString();
   }
@@ -2202,6 +2453,7 @@ abstract class _$DaybookDatabase extends GeneratedDatabase {
   $DaybookDatabaseManager get managers => $DaybookDatabaseManager(this);
   late final $CollectionsTable collections = $CollectionsTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
+  late final $EntryPhotosTable entryPhotos = $EntryPhotosTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $EntryTagsTable entryTags = $EntryTagsTable(this);
   late final $PlanItemsTable planItems = $PlanItemsTable(this);
@@ -2213,6 +2465,7 @@ abstract class _$DaybookDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     collections,
     entries,
+    entryPhotos,
     tags,
     entryTags,
     planItems,
@@ -2226,6 +2479,20 @@ abstract class _$DaybookDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('entries', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'entries',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('entries', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'entries',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('entry_photos', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -2541,6 +2808,7 @@ typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   Value<bool> isLocked,
   Value<int?> collectionId,
   Value<String?> aiReflection,
+  Value<int?> draftOf,
   Value<bool> draft,
 });
 typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
@@ -2554,6 +2822,7 @@ typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
   Value<bool> isLocked,
   Value<int?> collectionId,
   Value<String?> aiReflection,
+  Value<int?> draftOf,
   Value<bool> draft,
 });
 
@@ -2575,6 +2844,41 @@ final class $$EntriesTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EntriesTable _draftOfTable(_$DaybookDatabase db) =>
+      db.entries.createAlias('entries__draft_of__entries__id');
+
+  $$EntriesTableProcessedTableManager? get draftOf {
+    final $_column = $_itemColumn<int>('draft_of');
+    if ($_column == null) return null;
+    final manager = $$EntriesTableTableManager(
+      $_db,
+      $_db.entries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_draftOfTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$EntryPhotosTable, List<EntryPhoto>>
+  _entryPhotosRefsTable(_$DaybookDatabase db) => MultiTypedResultKey.fromTable(
+    db.entryPhotos,
+    aliasName: 'entries__id__entry_photos__entry_id',
+  );
+
+  $$EntryPhotosTableProcessedTableManager get entryPhotosRefs {
+    final manager = $$EntryPhotosTableTableManager(
+      $_db,
+      $_db.entryPhotos,
+    ).filter((f) => f.entryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_entryPhotosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 
@@ -2697,6 +3001,54 @@ class $$EntriesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  $$EntriesTableFilterComposer get draftOf {
+    final $$EntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.draftOf,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> entryPhotosRefs(
+    Expression<bool> Function($$EntryPhotosTableFilterComposer f) f,
+  ) {
+    final $$EntryPhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entryPhotos,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntryPhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.entryPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> entryTagsRefs(
@@ -2831,6 +3183,29 @@ class $$EntriesTableOrderingComposer
     );
     return composer;
   }
+
+  $$EntriesTableOrderingComposer get draftOf {
+    final $$EntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.draftOf,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EntriesTableAnnotationComposer
@@ -2895,6 +3270,54 @@ class $$EntriesTableAnnotationComposer
           ),
     );
     return composer;
+  }
+
+  $$EntriesTableAnnotationComposer get draftOf {
+    final $$EntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.draftOf,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> entryPhotosRefs<T extends Object>(
+    Expression<T> Function($$EntryPhotosTableAnnotationComposer a) f,
+  ) {
+    final $$EntryPhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entryPhotos,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntryPhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.entryPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<T> entryTagsRefs<T extends Object>(
@@ -2963,6 +3386,8 @@ class $$EntriesTableTableManager
           Entry,
           PrefetchHooks Function({
             bool collectionId,
+            bool draftOf,
+            bool entryPhotosRefs,
             bool entryTagsRefs,
             bool planItemsRefs,
           })
@@ -2990,6 +3415,7 @@ class $$EntriesTableTableManager
                 Value<bool> isLocked = const Value.absent(),
                 Value<int?> collectionId = const Value.absent(),
                 Value<String?> aiReflection = const Value.absent(),
+                Value<int?> draftOf = const Value.absent(),
                 Value<bool> draft = const Value.absent(),
               }) => EntriesCompanion(
                 id: id,
@@ -3002,6 +3428,7 @@ class $$EntriesTableTableManager
                 isLocked: isLocked,
                 collectionId: collectionId,
                 aiReflection: aiReflection,
+                draftOf: draftOf,
                 draft: draft,
               ),
           createCompanionCallback:
@@ -3016,6 +3443,7 @@ class $$EntriesTableTableManager
                 Value<bool> isLocked = const Value.absent(),
                 Value<int?> collectionId = const Value.absent(),
                 Value<String?> aiReflection = const Value.absent(),
+                Value<int?> draftOf = const Value.absent(),
                 Value<bool> draft = const Value.absent(),
               }) => EntriesCompanion.insert(
                 id: id,
@@ -3028,6 +3456,7 @@ class $$EntriesTableTableManager
                 isLocked: isLocked,
                 collectionId: collectionId,
                 aiReflection: aiReflection,
+                draftOf: draftOf,
                 draft: draft,
               ),
           withReferenceMapper: (p0) => p0
@@ -3041,12 +3470,15 @@ class $$EntriesTableTableManager
           prefetchHooksCallback:
               ({
                 collectionId = false,
+                draftOf = false,
+                entryPhotosRefs = false,
                 entryTagsRefs = false,
                 planItemsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (entryPhotosRefs) db.entryPhotos,
                     if (entryTagsRefs) db.entryTags,
                     if (planItemsRefs) db.planItems,
                   ],
@@ -3077,11 +3509,42 @@ class $$EntriesTableTableManager
                                 .id,
                           ) as T;
                         }
+                        if (draftOf) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.draftOf,
+                            referencedTable: $$EntriesTableReferences
+                                ._draftOfTable(db),
+                            referencedColumn: $$EntriesTableReferences
+                                ._draftOfTable(db)
+                                .id,
+                          ) as T;
+                        }
 
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (entryPhotosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Entry,
+                          $EntriesTable,
+                          EntryPhoto,
+                          $EntryPhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EntriesTableReferences
+                              ._entryPhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).entryPhotosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'entry_id',
+                          typedResults: items,
+                        ),
                       if (entryTagsRefs)
                         await $_getPrefetchedDataByColumns<
                           Entry,
@@ -3144,9 +3607,252 @@ typedef $$EntriesTableProcessedTableManager =
       Entry,
       PrefetchHooks Function({
         bool collectionId,
+        bool draftOf,
+        bool entryPhotosRefs,
         bool entryTagsRefs,
         bool planItemsRefs,
       })
+    >;
+typedef $$EntryPhotosTableCreateCompanionBuilder =
+    EntryPhotosCompanion Function({
+      Value<int> entryId,
+      required Uint8List bytes,
+    });
+typedef $$EntryPhotosTableUpdateCompanionBuilder =
+    EntryPhotosCompanion Function({Value<int> entryId, Value<Uint8List> bytes});
+
+final class $$EntryPhotosTableReferences
+    extends BaseReferences<_$DaybookDatabase, $EntryPhotosTable, EntryPhoto> {
+  $$EntryPhotosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $EntriesTable _entryIdTable(_$DaybookDatabase db) =>
+      db.entries.createAlias('entry_photos__entry_id__entries__id');
+
+  $$EntriesTableProcessedTableManager get entryId {
+    final $_column = $_itemColumn<int>('entry_id')!;
+
+    final manager = $$EntriesTableTableManager(
+      $_db,
+      $_db.entries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_entryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$EntryPhotosTableFilterComposer
+    extends Composer<_$DaybookDatabase, $EntryPhotosTable> {
+  $$EntryPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$EntriesTableFilterComposer get entryId {
+    final $$EntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPhotosTableOrderingComposer
+    extends Composer<_$DaybookDatabase, $EntryPhotosTable> {
+  $$EntryPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EntriesTableOrderingComposer get entryId {
+    final $$EntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPhotosTableAnnotationComposer
+    extends Composer<_$DaybookDatabase, $EntryPhotosTable> {
+  $$EntryPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  $$EntriesTableAnnotationComposer get entryId {
+    final $$EntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$DaybookDatabase,
+          $EntryPhotosTable,
+          EntryPhoto,
+          $$EntryPhotosTableFilterComposer,
+          $$EntryPhotosTableOrderingComposer,
+          $$EntryPhotosTableAnnotationComposer,
+          $$EntryPhotosTableCreateCompanionBuilder,
+          $$EntryPhotosTableUpdateCompanionBuilder,
+          (EntryPhoto, $$EntryPhotosTableReferences),
+          EntryPhoto,
+          PrefetchHooks Function({bool entryId})
+        > {
+  $$EntryPhotosTableTableManager(_$DaybookDatabase db, $EntryPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EntryPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EntryPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EntryPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> entryId = const Value.absent(),
+            Value<Uint8List> bytes = const Value.absent(),
+          }) => EntryPhotosCompanion(entryId: entryId, bytes: bytes),
+          createCompanionCallback: ({
+            Value<int> entryId = const Value.absent(),
+            required Uint8List bytes,
+          }) => EntryPhotosCompanion.insert(entryId: entryId, bytes: bytes),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EntryPhotosTable, EntryPhoto>(table),
+                  $$EntryPhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({entryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (entryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.entryId,
+                        referencedTable: $$EntryPhotosTableReferences
+                            ._entryIdTable(db),
+                        referencedColumn: $$EntryPhotosTableReferences
+                            ._entryIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EntryPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$DaybookDatabase,
+      $EntryPhotosTable,
+      EntryPhoto,
+      $$EntryPhotosTableFilterComposer,
+      $$EntryPhotosTableOrderingComposer,
+      $$EntryPhotosTableAnnotationComposer,
+      $$EntryPhotosTableCreateCompanionBuilder,
+      $$EntryPhotosTableUpdateCompanionBuilder,
+      (EntryPhoto, $$EntryPhotosTableReferences),
+      EntryPhoto,
+      PrefetchHooks Function({bool entryId})
     >;
 typedef $$TagsTableCreateCompanionBuilder = TagsCompanion Function({
   Value<int> id,
@@ -4274,6 +4980,8 @@ class $DaybookDatabaseManager {
       $$CollectionsTableTableManager(_db, _db.collections);
   $$EntriesTableTableManager get entries =>
       $$EntriesTableTableManager(_db, _db.entries);
+  $$EntryPhotosTableTableManager get entryPhotos =>
+      $$EntryPhotosTableTableManager(_db, _db.entryPhotos);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);
   $$EntryTagsTableTableManager get entryTags =>
       $$EntryTagsTableTableManager(_db, _db.entryTags);

@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../shared/models/note.dart';
 
+import '../utils/iso_week.dart';
+
 part 'database.g.dart';
 part 'demo.dart';
 
@@ -37,7 +39,20 @@ class Entries extends Table {
     onDelete: KeyAction.setNull,
   )();
   TextColumn get aiReflection => text().nullable()();
+  IntColumn get draftOf => integer().nullable().references(
+    Entries,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
   BoolColumn get draft => boolean().withDefault(const Constant(false))();
+}
+
+class EntryPhotos extends Table {
+  IntColumn get entryId =>
+      integer().references(Entries, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get bytes => blob()();
+  @override
+  Set<Column> get primaryKey => {entryId};
 }
 
 class Tags extends Table {
@@ -80,7 +95,15 @@ class Reflections extends Table {
 }
 
 @DriftDatabase(
-  tables: [Collections, Entries, Tags, EntryTags, PlanItems, Reflections],
+  tables: [
+    Collections,
+    Entries,
+    EntryPhotos,
+    Tags,
+    EntryTags,
+    PlanItems,
+    Reflections,
+  ],
 )
 class DaybookDatabase extends _$DaybookDatabase {
   DaybookDatabase(super.executor) : _demo = false;
@@ -101,11 +124,15 @@ class DaybookDatabase extends _$DaybookDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+  Future<void> _draftIndex() => customStatement(
+    'CREATE UNIQUE INDEX one_edit_per_entry ON entries(draft_of)',
+  );
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+      await _draftIndex();
       await customStatement(
         'CREATE INDEX entries_timeline ON entries(draft, created_at DESC)',
       );
@@ -117,7 +144,14 @@ class DaybookDatabase extends _$DaybookDatabase {
       );
     },
     onUpgrade: (m, from, to) async {
-      // Version 1 is the baseline. Never silently reset an unknown database.
+      if (from == 1 && to == 2) {
+        await transaction(() async {
+          await m.addColumn(entries, entries.draftOf);
+          await m.createTable(entryPhotos);
+          await _draftIndex();
+        });
+        return;
+      }
       throw StateError('Unsupported Daybook schema transition $from to $to');
     },
     beforeOpen: (details) async {

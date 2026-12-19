@@ -37,7 +37,12 @@ Future<void> _seedDemo(DaybookDatabase db, DateTime now) async {
             title: title,
             body: body,
             mood: Value(mood),
-            noteColor: mood.color,
+            noteColor: mood == Mood.okay ? NoteColor.blue : mood.color,
+            aiReflection: offset == 0
+                ? const Value(
+                    "A few pages before breakfast gave you time to yourself.",
+                  )
+                : const Value.absent(),
             createdAt: date,
             updatedAt: date,
             collectionId: Value(folder),
@@ -47,4 +52,24 @@ Future<void> _seedDemo(DaybookDatabase db, DateTime now) async {
         .into(db.entryTags)
         .insert(EntryTagsCompanion.insert(entryId: id, tagId: tag));
   }
+
+  final tomorrow = DateTime(now.year, now.month, now.day + 1);
+  for (final task in ['Walk 20 minutes', 'Call home', 'Plan the week']) {
+    await db
+        .into(db.planItems)
+        .insert(
+          PlanItemsCompanion.insert(description: task, forDate: tomorrow),
+        );
+  }
+  await db
+      .into(db.reflections)
+      .insert(
+        ReflectionsCompanion.insert(
+          isoWeek: isoWeek(now),
+          type: InsightType.pattern,
+          headline: 'A pattern and one idea for next week.',
+          body: 'Quiet mornings stood out.',
+          action: 'Read before breakfast.',
+        ),
+      );
 }
