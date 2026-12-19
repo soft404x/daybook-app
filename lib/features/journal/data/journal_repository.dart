@@ -95,7 +95,7 @@ class JournalRepository {
     final e = db.entries;
     return (db.selectOnly(e)
           ..addColumns([e.createdAt, e.mood])
-          ..where(e.draft.equals(false)))
+          ..where(e.draft.equals(false) & _visible(e)))
         .map(
           (row) => (
             createdAt: row.read(e.createdAt)!,

@@ -334,4 +334,91 @@ class StringsEn extends Strings {
     );
     return '$_temp0';
   }
+
+  @override
+  String get week => 'Week';
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String get year => 'Year';
+
+  @override
+  String get moodWeek => 'Mood this week';
+
+  @override
+  String get moodMonth => 'Mood this month';
+
+  @override
+  String get moodYear => 'Mood this year';
+
+  @override
+  String get weekNote => 'Your week in one note';
+
+  @override
+  String get monthNote => 'Your month in one note';
+
+  @override
+  String get yearNote => 'Your year in one note';
+
+  @override
+  String get heatTitle => 'Writing streak, 12 weeks';
+
+  @override
+  String get noActivity => 'Write an entry to start seeing patterns here.';
+
+  @override
+  String get addMood => 'Choose a mood when you write to see it on the chart.';
+
+  @override
+  String get unrated => '—';
+
+  @override
+  String writtenDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'You wrote on $days days.',
+      one: 'You wrote on one day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ratedEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You recorded $count moods.',
+      one: 'You recorded one mood.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moodAverage(String average) {
+    return 'Average mood was $average out of 5.';
+  }
+
+  @override
+  String get heatLess => 'Less';
+
+  @override
+  String get heatMore => 'More';
+
+  @override
+  String dateRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String dayCount(String date, String entries) {
+    return '$date · $entries';
+  }
+
+  @override
+  String moodPoint(String date, String mood, String score) {
+    return '$date · $mood · $score/5';
+  }
 }

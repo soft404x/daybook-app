@@ -9,4 +9,5 @@ enum Mood {
 
   const Mood(this.color);
   final NoteColor color;
+  int get score => values.length - index;
 }

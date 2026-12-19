@@ -62,14 +62,7 @@ class CalculateStatistics {
       final local = item.createdAt.toLocal();
       final date = DateTime(local.year, local.month, local.day);
       final previous = totals[date] ?? (sum: 0, count: 0);
-      final score = switch (item.mood) {
-        Mood.great => 5,
-        Mood.good => 4,
-        Mood.okay => 3,
-        Mood.low => 2,
-        Mood.rough => 1,
-        null => 0,
-      };
+      final score = item.mood?.score ?? 0;
       final weight = score == 0 ? 0 : 1;
       sum += score;
       rated += weight;

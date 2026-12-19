@@ -129,5 +129,80 @@
         "type": "int"
       }
     }
+  },
+  "week": "Week",
+  "month": "Month",
+  "year": "Year",
+  "moodWeek": "Mood this week",
+  "moodMonth": "Mood this month",
+  "moodYear": "Mood this year",
+  "weekNote": "Your week in one note",
+  "monthNote": "Your month in one note",
+  "yearNote": "Your year in one note",
+  "heatTitle": "Writing streak, 12 weeks",
+  "noActivity": "Write an entry to start seeing patterns here.",
+  "addMood": "Choose a mood when you write to see it on the chart.",
+  "unrated": "—",
+  "writtenDays": "{days, plural, =1{You wrote on one day.} other{You wrote on {days} days.}}",
+  "ratedEntries": "{count, plural, =1{You recorded one mood.} other{You recorded {count} moods.}}",
+  "moodAverage": "Average mood was {average} out of 5.",
+  "heatLess": "Less",
+  "heatMore": "More",
+  "dateRange": "{start} – {end}",
+  "dayCount": "{date} · {entries}",
+  "moodPoint": "{date} · {mood} · {score}/5",
+  "@writtenDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@ratedEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@moodAverage": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "@dateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "@dayCount": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+  "@moodPoint": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "mood": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
   }
 }

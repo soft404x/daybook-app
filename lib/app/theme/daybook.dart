@@ -56,6 +56,20 @@ class DaybookTokens extends ThemeExtension<DaybookTokens> {
       folderHeight = 118.0,
       dash = 6.0,
       dayText = 14.0;
+  static const heat = [
+    Color(0xfff0f0f3),
+    Color(0xffe3d9fc),
+    Color(0xffcdbbfa),
+    Color(0xffa98bf5),
+    Color(0xff6b2fe6),
+  ];
+  static const plotHeight = 108.0,
+      pointRadius = 7.0,
+      pointBorder = 1.6,
+      cellGap = 5.0,
+      cellRadius = 6.0,
+      chartMargin = 21.0,
+      plotLabel = 22.0;
   static const chip = Color(0xafffffff);
   static const navHeight = 30.0, navGap = 3.0, navBottom = 20.0;
   static const shadow = BoxShadow(

@@ -705,6 +705,132 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
   String entryCount(int count);
+
+  /// No description provided for @week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get week;
+
+  /// No description provided for @month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get month;
+
+  /// No description provided for @year.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get year;
+
+  /// No description provided for @moodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood this week'**
+  String get moodWeek;
+
+  /// No description provided for @moodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood this month'**
+  String get moodMonth;
+
+  /// No description provided for @moodYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood this year'**
+  String get moodYear;
+
+  /// No description provided for @weekNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week in one note'**
+  String get weekNote;
+
+  /// No description provided for @monthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your month in one note'**
+  String get monthNote;
+
+  /// No description provided for @yearNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your year in one note'**
+  String get yearNote;
+
+  /// No description provided for @heatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing streak, 12 weeks'**
+  String get heatTitle;
+
+  /// No description provided for @noActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an entry to start seeing patterns here.'**
+  String get noActivity;
+
+  /// No description provided for @addMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a mood when you write to see it on the chart.'**
+  String get addMood;
+
+  /// No description provided for @unrated.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get unrated;
+
+  /// No description provided for @writtenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{You wrote on one day.} other{You wrote on {days} days.}}'**
+  String writtenDays(int days);
+
+  /// No description provided for @ratedEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You recorded one mood.} other{You recorded {count} moods.}}'**
+  String ratedEntries(int count);
+
+  /// No description provided for @moodAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average mood was {average} out of 5.'**
+  String moodAverage(String average);
+
+  /// No description provided for @heatLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get heatLess;
+
+  /// No description provided for @heatMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get heatMore;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String dateRange(String start, String end);
+
+  /// No description provided for @dayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {entries}'**
+  String dayCount(String date, String entries);
+
+  /// No description provided for @moodPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {mood} · {score}/5'**
+  String moodPoint(String date, String mood, String score);
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

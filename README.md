@@ -1,6 +1,6 @@
 # Daybook
 
-A private Flutter journal for Android (API 24+) and iOS. Journal supports writing, resuming drafts, editing and deleting entries. Calendar opens entries by local date. In Journal, use Folders to organize notes or Search to find a published entry. Reflect, Insights, and Settings are placeholders.
+A private Flutter journal for Android (API 24+) and iOS. Journal supports writing, resuming drafts, editing and deleting entries. Calendar opens entries by local date. In Journal, use Folders to organize notes or Search to find a published entry. Reflect and Settings are placeholders.
 
 Run `flutter pub get` and `flutter run`. Open **Widget gallery** from Journal in debug mode or navigate to `/widgetbook`. Gallery choices are temporary. The example privacy switches do not secure any data.
 
@@ -15,6 +15,12 @@ Local iOS signing uses an optional `ios/Flutter/LocalSigning.xcconfig` with the 
 Calendar marks each day with its latest recorded mood. Grey indicates entries without a mood. The plus button uses the selected date or the open folder. Move a saved entry from its detail menu. Removing a folder keeps the entries in Journal.
 
 Search matches titles, body text, tags and localized mood names. Drafts and locked content are excluded. Locked items remain unavailable until authentication is implemented.
+
+## Insights
+
+Week starts on Monday. Month and Year follow the local calendar. The chart shows daily averages for Week and Month, and monthly averages for Year. Tap a point for its date, mood and score. Each rated entry carries equal weight. Unrated entries still count toward writing days.
+
+The heatmap covers the current week and eleven previous weeks. Darker cells represent more entries, up to four or more. Tap the grid for exact counts. Insights excludes drafts, future dates and locked content. The summary uses local counts and averages until the AI phase.
 
 ## Local storage
 

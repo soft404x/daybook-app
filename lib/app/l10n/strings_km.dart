@@ -323,4 +323,79 @@ class StringsKm extends Strings {
   String entryCount(int count) {
     return '$count កំណត់ហេតុ';
   }
+
+  @override
+  String get week => 'សប្ដាហ៍';
+
+  @override
+  String get month => 'ខែ';
+
+  @override
+  String get year => 'ឆ្នាំ';
+
+  @override
+  String get moodWeek => 'អារម្មណ៍សប្ដាហ៍នេះ';
+
+  @override
+  String get moodMonth => 'អារម្មណ៍ខែនេះ';
+
+  @override
+  String get moodYear => 'អារម្មណ៍ឆ្នាំនេះ';
+
+  @override
+  String get weekNote => 'សប្ដាហ៍របស់អ្នកក្នុងកំណត់ត្រាមួយ';
+
+  @override
+  String get monthNote => 'ខែរបស់អ្នកក្នុងកំណត់ត្រាមួយ';
+
+  @override
+  String get yearNote => 'ឆ្នាំរបស់អ្នកក្នុងកំណត់ត្រាមួយ';
+
+  @override
+  String get heatTitle => 'ការសរសេរជាប់គ្នា ១២ សប្ដាហ៍';
+
+  @override
+  String get noActivity => 'សរសេរកំណត់ហេតុដើម្បីមើលទិន្នន័យនៅទីនេះ។';
+
+  @override
+  String get addMood => 'ជ្រើសរើសអារម្មណ៍ពេលសរសេរ ដើម្បីមើលវានៅលើក្រាហ្វ។';
+
+  @override
+  String get unrated => '—';
+
+  @override
+  String writtenDays(int days) {
+    return 'អ្នកបានសរសេរចំនួន $days ថ្ងៃ។';
+  }
+
+  @override
+  String ratedEntries(int count) {
+    return 'អ្នកបានកត់ត្រាអារម្មណ៍ចំនួន $count ដង។';
+  }
+
+  @override
+  String moodAverage(String average) {
+    return 'អារម្មណ៍មធ្យមគឺ $average ក្នុងចំណោម ៥។';
+  }
+
+  @override
+  String get heatLess => 'តិច';
+
+  @override
+  String get heatMore => 'ច្រើន';
+
+  @override
+  String dateRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String dayCount(String date, String entries) {
+    return '$date · $entries';
+  }
+
+  @override
+  String moodPoint(String date, String mood, String score) {
+    return '$date · $mood · $score/5';
+  }
 }

@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:daybook/core/db/database.dart';
+import 'package:daybook/features/journal/data/journal_repository.dart';
+import 'package:daybook/features/insights/presentation/writing_heatmap.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:drift/native.dart';
 
 import 'package:daybook/app/di/services.dart';
@@ -30,7 +33,11 @@ void main() {
       )..addFont(rootBundle.load('assets/fonts/$file.ttf'))).load();
     }
   });
-  Future<void> launch(WidgetTester tester, {bool compact = false}) async {
+  Future<void> launch(
+    WidgetTester tester, {
+    bool compact = false,
+    bool rated = false,
+  }) async {
     final d = tester.platformDispatcher;
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = compact
@@ -51,6 +58,14 @@ void main() {
       d.clearAllTestValues();
       await services.reset();
     });
+    if (rated) {
+      await services<JournalRepository>().save(
+        title: '',
+        body: 'Example',
+        color: NoteColor.yellow,
+        mood: Mood.good,
+      );
+    }
     await tester.pumpWidget(MainApp(router: services<GoRouter>()));
     await tester.pumpAndSettle();
   }
@@ -275,4 +290,60 @@ void main() {
     }
     await unmount(tester);
   });
+
+  testWidgets(
+    'Insights changes period, shows mood details and opens the heatmap',
+    (tester) async {
+      await launch(tester, rated: true);
+      await tester.tap(find.text('Insights'));
+      await tester.pumpAndSettle();
+      expect(find.text('4.0'), findsOneWidget);
+      expect(find.text('Mood this week'), findsOneWidget);
+      for (final period in ['Month', 'Year', 'Week']) {
+        await tester.tap(find.text(period));
+        await tester.pumpAndSettle();
+        expect(find.text('Mood this ${period.toLowerCase()}'), findsOneWidget);
+      }
+      final finder = find.byType(LineChart);
+      final chart = tester.widget<LineChart>(finder);
+      final spot = chart.data.lineBarsData.single.spots.single;
+      final rect = tester.getRect(finder);
+      final pointer = await tester.startGesture(
+        Offset(
+          rect.left + rect.width * spot.x / 6,
+          rect.top + rect.height * 0.3,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Good · 4.0/5'), findsOneWidget);
+      await pointer.up();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(WritingHeatmap));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(WritingHeatmap),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('1 entry'), findsOneWidget);
+      await unmount(tester);
+    },
+  );
+  testWidgets(
+    'Small dark Khmer Insights handles double text and a single rating',
+    (tester) async {
+      await launch(tester, compact: true, rated: true);
+      GoRouter.of(tester.element(find.byType(DaybookNavBar))).go('/insights');
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.byType(WritingHeatmap), 180);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await unmount(tester);
+    },
+  );
 }
