@@ -1,0 +1,123 @@
+import "dart:async";
+
+import 'package:daybook/app/di/services.dart';
+import 'package:daybook/app/l10n/strings.dart';
+import 'package:daybook/app/router/router.dart';
+import 'package:daybook/app/theme/daybook.dart';
+import 'package:daybook/main.dart';
+import 'package:daybook/shared/models/note.dart';
+import 'package:daybook/shared/widgets/controls.dart';
+import 'package:daybook/shared/widgets/navigation.dart';
+import 'package:daybook/shared/widgets/notes.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    for (final (name, file) in [
+      ('Inter', 'Inter'),
+      ('Noto Sans Khmer', 'Khmer'),
+    ]) {
+      await (FontLoader(
+        name,
+      )..addFont(rootBundle.load('assets/fonts/$file.ttf'))).load();
+    }
+  });
+  Future<void> launch(WidgetTester tester, {bool compact = false}) async {
+    final d = tester.platformDispatcher;
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = compact
+        ? const Size(320, 600)
+        : const Size(390, 844);
+    d.localesTestValue = [compact ? const Locale('km') : const Locale('en')];
+    d.platformBrightnessTestValue = compact
+        ? Brightness.dark
+        : Brightness.light;
+    d.textScaleFactorTestValue = compact ? 2 : 1;
+    final services = GetIt.asNewInstance();
+    configureServices(services);
+    addTearDown(() async {
+      tester.view.reset();
+      d.clearAllTestValues();
+      await services.reset();
+    });
+    await tester.pumpWidget(MainApp(router: services<GoRouter>()));
+    await tester.pumpAndSettle();
+  }
+
+  void verifyIcons(WidgetTester tester, List<String> names, double side) {
+    for (final name in names) {
+      final icon = find.byWidgetPredicate(
+        (w) => w is DaybookIcon && w.name == name,
+      );
+      expect(tester.getSize(icon), Size.square(side), reason: name);
+    }
+  }
+
+  testWidgets('All five routes change tab and keep the navigation visible', (
+    tester,
+  ) async {
+    await launch(tester);
+    verifyIcons(tester, DaybookTab.values.map((tab) => tab.name).toList(), 22);
+    for (final tab in DaybookTab.values) {
+      final nav = find.byType(DaybookNavBar);
+      final title = tab.label(Strings.of(tester.element(nav)));
+      await tester.tap(find.descendant(of: nav, matching: find.text(title)));
+      await tester.pumpAndSettle();
+      expect(tester.widget<DaybookNavBar>(nav).selected, tab);
+      expect(find.text(title), findsNWidgets(2));
+      expect(tester.getSize(nav).height, 84);
+    }
+  });
+  testWidgets('Gallery previews update locally and back returns to Journal', (
+    tester,
+  ) async {
+    await launch(tester);
+    await tester.tap(find.text('Widget gallery'));
+    await tester.pumpAndSettle();
+    verifyIcons(tester, Mood.values.map((m) => m.name).toList(), 26);
+    verifyIcons(tester, ['lock', 'key', 'next', 'hidden'], 20);
+    verifyIcons(tester, ['back'], 24);
+    expect(find.byType(StatNote), findsNWidgets(3));
+    expect(
+      tester.getSize(find.byType(MoodFace).first).width,
+      lessThanOrEqualTo(DaybookTokens.tile),
+    );
+    await tester.tap(find.bySemanticsLabel('Pink'));
+    await tester.tap(find.text('Okay'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<StackedNote>(find.byType(StackedNote)).color,
+      NoteColor.pink,
+    );
+    expect(tester.widget<MoodPicker>(find.byType(MoodPicker)).value, Mood.okay);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+    await tester.tap(find.byTooltip("Back"));
+    await tester.pumpAndSettle();
+    expect(find.byType(DaybookNavBar), findsOneWidget);
+  });
+  testWidgets('Small phone with Khmer, dark mode and double text size', (
+    tester,
+  ) async {
+    await launch(tester, compact: true);
+    final context = tester.element(find.byType(DaybookNavBar));
+    expect(context.strings.localeName, 'km');
+    expect(context.tokens.background, DaybookTokens.black);
+    expect(MediaQuery.textScalerOf(context).scale(10), 20);
+    unawaited(GoRouter.of(context).push<void>(galleryPath));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byType(SettingsGroup),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
