@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:daybook/app/l10n/strings_en.dart';
 import 'package:daybook/app/di/services.dart';
 import 'package:daybook/core/db/database.dart';
 import 'package:daybook/core/security/vault.dart';
@@ -26,12 +27,14 @@ class Stub implements LocalGenerator {
   Stub(this.answer);
   final Future<String> Function() answer;
   int calls = 0;
+  String prompt = '';
   bool cancelled = false;
   @override
   Future<bool> get available async => true;
   @override
   Future<String> generate(String prompt) {
     calls++;
+    this.prompt = prompt;
     return answer();
   }
 
@@ -71,6 +74,54 @@ void main() {
     expect(await engine.weekSummary(rows), contains('2 entries'));
     expect(await engine.weeklyInsights([]), isEmpty);
   });
+  test('weekly cards report mood shift and usual time from the data', () async {
+    Entry at(int day, int hour, Mood mood) => note(
+      'x',
+      day: day,
+      mood: mood,
+    ).copyWith(createdAt: DateTime(2026, 6, day, hour));
+    final rows = [
+      at(5, 19, Mood.great),
+      at(3, 18, Mood.good),
+      at(2, 20, Mood.low),
+      at(1, 9, Mood.rough),
+    ];
+    final cards = await RuleBasedEngine().weeklyInsights(rows);
+    final shift = cards.firstWhere((c) => c.headline == StringsEn().trendUp);
+    expect(shift.body, contains('1.5/5 to 4.5/5'));
+    expect(
+      cards.firstWhere((c) => c.headline.contains('evening')).body,
+      contains('3 entries'),
+    );
+    expect(moodShift(rows.take(3)), isNull);
+    expect(
+      moodShift([for (var d = 1; d < 6; d++) at(d, 9, Mood.good)]),
+      isNull,
+    );
+  });
+  test('model sentences must stick to the note', () {
+    const text = 'Meetings all day. Too tired to cook.';
+    bool check(String reply) => LocalLlmEngine.grounded(reply, text);
+    expect(
+      check('You had meetings all day and were too tired to cook.'),
+      isTrue,
+    );
+    expect(check('You managed to cook dinner for your family.'), isFalse);
+    expect(check('You had 16 meetings all day.'), isFalse);
+  });
+  test('weekly, Khmer and hard days never reach the model', () async {
+    final stub = Stub(() async => '{"body":"You wrote a note."}');
+    final engine = ReflectionEngineRouter(
+      RuleBasedEngine(),
+      LocalLlmEngine(stub),
+    );
+    await engine.weeklyInsights([note('Morning')]);
+    expect(engine.weeklyUsedModel, isFalse);
+    await engine.weekSummary([note('Morning')]);
+    await engine.reflectOnEntry(note('សួស្ដី'));
+    await engine.reflectOnEntry(note('Too tired to cook', mood: Mood.low));
+    expect(stub.calls, 0);
+  });
   test('danger signals bypass model and never supply actions', () async {
     final stub = Stub(() async => '{}');
     final engine = ReflectionEngineRouter(
@@ -100,8 +151,7 @@ void main() {
           return 'invalid';
         }
         return jsonEncode({
-          'body': 'A little sunshine. A new beginning.',
-          'action': 0,
+          'body': 'You watched the morning sunshine on the second try.',
         });
       });
       final engine = ReflectionEngineRouter(
@@ -109,12 +159,17 @@ void main() {
         LocalLlmEngine(stub),
       );
       expect(
-        (await engine.reflectOnEntry(note('Morning'))).body,
-        contains('sunshine'),
+        (await engine.reflectOnEntry(
+          note('Watched the morning sunshine, second try'),
+        )).body,
+        allOf(
+          startsWith('You watched the morning sunshine'),
+          contains('You mentioned'),
+        ),
       );
       expect(stub.calls, 2);
       final invalid = Stub(
-        () async => '{"body":"Take medication. You should.","action":0}',
+        () async => '{"body":"You should take medication this morning."}',
       );
       final fallback = ReflectionEngineRouter(
         RuleBasedEngine(),

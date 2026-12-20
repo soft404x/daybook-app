@@ -53,12 +53,15 @@ void configureServices(GetIt services, {DaybookDatabase? database}) {
     dispose: (m) => m.close(),
   );
   services.registerLazySingleton(
+    () => RuleBasedEngine(tags: services<JournalRepository>().tagsFor),
+  );
+  services.registerLazySingleton(
     () => ReflectionService(
       services(),
       services(),
       ReflectionEngineRouter(
-        RuleBasedEngine(tags: services<JournalRepository>().tagsFor),
-        LocalLlmEngine(PhoneGenerator(services())),
+        services<RuleBasedEngine>(),
+        LocalLlmEngine(PhoneGenerator(services()), rules: services()),
       ),
       services(),
     ),
