@@ -1,12 +1,10 @@
-import '../../shared/models/note.dart';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../features/settings/data/preferences.dart';
 import '../../app/theme/daybook.dart';
-import '../../shared/widgets/controls.dart';
+import '../../features/settings/data/preferences.dart';
 import '../../shared/widgets/journal_ui.dart';
 import 'protection.dart';
 
@@ -142,15 +140,11 @@ class _PinPageState extends State<PinPage> {
                   else
                     const SizedBox(height: T.xl),
                   const Spacer(),
-                  Container(
+                  SvgPicture.asset(
+                    'assets/icons/lockTile.svg',
                     width: T.lockHero,
                     height: T.lockHero,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: T.papers[NoteColor.yellow]!.$1,
-                      borderRadius: BorderRadius.circular(T.lg),
-                    ),
-                    child: const DaybookIcon('pinLock', color: T.black),
+                    excludeFromSemantics: true,
                   ),
                   const SizedBox(height: T.edge),
                   Text(
