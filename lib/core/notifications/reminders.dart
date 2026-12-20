@@ -216,10 +216,62 @@ class Reminders {
     await initial.future;
   }
 
+  Future<bool> allowProgress() async {
+    await _init();
+    if (Platform.isIOS) {
+      return await _plugin
+              .resolvePlatformSpecificImplementation<
+                IOSFlutterLocalNotificationsPlugin
+              >()
+              ?.requestPermissions(alert: true) ??
+          false;
+    }
+    return await _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.requestNotificationsPermission() ??
+        false;
+  }
+
+  Future<void> progress(String title, int? value) async {
+    if (!_ready) return;
+    if (value == null) {
+      await _plugin.cancel(id: 3);
+      return;
+    }
+    await _plugin.show(
+      id: 3,
+      title: title,
+      body: '$value%',
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'daybook.model',
+          title,
+          showProgress: true,
+          maxProgress: 100,
+          progress: value,
+          onlyAlertOnce: true,
+          ongoing: true,
+          importance: Importance.low,
+          playSound: false,
+          enableVibration: false,
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: false,
+          presentBanner: false,
+          presentList: true,
+          presentSound: false,
+        ),
+      ),
+    );
+  }
+
   Future<void> cancel() => _enqueue(_cancel);
   Future<void> _cancel() async {
     await dispose();
     await _init();
-    await _plugin.cancelAll();
+    await _plugin.cancel(id: 1);
+    await _plugin.cancel(id: 2);
   }
 }

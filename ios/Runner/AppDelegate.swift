@@ -1,3 +1,5 @@
+import Network
+import Speech
 import UserNotifications
 import Flutter
 import UIKit
@@ -17,6 +19,21 @@ import UIKit
       FlutterMethodChannel(name: "daybook/device", binaryMessenger: registrar.messenger())
         .setMethodCallHandler { call, result in
           switch call.method {
+          case "offlineSpeech":
+            let locale = Locale(identifier: call.arguments as? String ?? Locale.current.identifier)
+            result(SFSpeechRecognizer(locale: locale)?.supportsOnDeviceRecognition == true)
+          case "resources":
+            let monitor = NWPathMonitor()
+            monitor.pathUpdateHandler = { path in
+              monitor.cancel()
+              let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+              let values = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey])
+              DispatchQueue.main.async {
+                result(["supported": true, "free": values?.volumeAvailableCapacity ?? 0,
+                        "ram": Int(os_proc_available_memory()), "wifi": path.usesInterfaceType(.wifi)])
+              }
+            }
+            monitor.start(queue: DispatchQueue.global(qos: .utility))
           case "timeZone": result(TimeZone.current.identifier)
           case "privateScreen":
             SceneDelegate.hidePreview = call.arguments as? Bool ?? true

@@ -1,26 +1,26 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../features/settings/presentation/settings_page.dart';
-import '../../features/settings/data/preferences.dart';
-import '../../features/insights/presentation/insights_cubit.dart';
-import '../../features/insights/presentation/insights_page.dart';
 import '../../features/calendar/presentation/calendar_cubit.dart';
 import '../../features/calendar/presentation/calendar_page.dart';
 import '../../features/collections/presentation/collections_cubit.dart';
 import '../../features/collections/presentation/collections_page.dart';
-import '../../shared/models/note.dart';
-import '../../shared/widgets/journal_ui.dart';
 import '../../features/entry_editor/presentation/editor_page.dart';
+import '../../features/insights/presentation/insights_cubit.dart';
+import '../../features/insights/presentation/insights_page.dart';
+import '../../features/journal/presentation/entry_detail.dart';
 import '../../features/journal/presentation/journal_cubit.dart';
 import '../../features/journal/presentation/journal_page.dart';
-import '../../features/journal/presentation/entry_detail.dart';
+import '../../features/reflection/data/reflection_service.dart';
+import '../../features/reflection/presentation/reflect_page.dart';
+import '../../features/settings/data/preferences.dart';
+import '../../features/settings/presentation/settings_page.dart';
+import '../../shared/models/note.dart';
 import '../../shared/widgets/controls.dart';
-
-import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
-
+import '../../shared/widgets/journal_ui.dart';
 import '../../shared/widgets/navigation.dart';
 import '../theme/daybook.dart';
 import '../widgetbook.dart';
@@ -31,21 +31,24 @@ GoRouter createRouter(GetIt services) => GoRouter(
   routes: [
     GoRoute(path: '/', redirect: (_, _) => DaybookTab.journal.path),
     ShellRoute(
-      builder: (context, state, child) => Scaffold(
-        body: child,
-        floatingActionButton: state.uri.path == DaybookTab.journal.path
-            ? FloatingActionButton(
-                tooltip: context.strings.newEntry,
-                onPressed: () => context.push('/write'),
-                child: const DaybookIcon('plus', color: DaybookTokens.white),
-              )
-            : null,
-        bottomNavigationBar: DaybookNavBar(
-          selected: DaybookTab.values.firstWhere(
-            (tab) => tab.path == state.uri.path,
-            orElse: () => DaybookTab.journal,
+      builder: (context, state, child) => RepositoryProvider.value(
+        value: services<ReflectionService>(),
+        child: Scaffold(
+          body: child,
+          floatingActionButton: state.uri.path == DaybookTab.journal.path
+              ? FloatingActionButton(
+                  tooltip: context.strings.newEntry,
+                  onPressed: () => context.push('/write'),
+                  child: const DaybookIcon('plus', color: DaybookTokens.white),
+                )
+              : null,
+          bottomNavigationBar: DaybookNavBar(
+            selected: DaybookTab.values.firstWhere(
+              (tab) => tab.path == state.uri.path,
+              orElse: () => DaybookTab.journal,
+            ),
+            onSelected: (tab) => context.go(tab.path),
           ),
-          onSelected: (tab) => context.go(tab.path),
         ),
       ),
       routes: [
@@ -92,51 +95,39 @@ GoRouter createRouter(GetIt services) => GoRouter(
                         journal: services(),
                       ),
                     )
-                  : _Placeholder(tab),
+                  : const ReflectPage(),
             ),
           ),
       ],
     ),
     GoRoute(
       path: '/write',
-      builder: (_, state) => EditorPage(
-        repository: services(),
-        id: int.tryParse(state.uri.queryParameters['id'] ?? ''),
-        selectedDate: DateTime.tryParse(
-          state.uri.queryParameters['date'] ?? '',
+      builder: (_, state) => RepositoryProvider.value(
+        value: services<ReflectionService>(),
+        child: EditorPage(
+          voice: state.uri.queryParameters["voice"] == "true",
+          repository: services(),
+          id: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+          selectedDate: DateTime.tryParse(
+            state.uri.queryParameters['date'] ?? '',
+          ),
+          folderId: int.tryParse(state.uri.queryParameters['folder'] ?? ''),
+          prompt: state.uri.queryParameters['prompt'] == 'true',
         ),
-        folderId: int.tryParse(state.uri.queryParameters['folder'] ?? ''),
-        prompt: state.uri.queryParameters['prompt'] == 'true',
       ),
     ),
     GoRoute(
       path: '/entry/:id',
-      builder: (_, state) => EntryDetail(
-        folders: services(),
-        repository: services(),
-        id: int.tryParse(state.pathParameters['id']!) ?? -1,
+      builder: (_, state) => RepositoryProvider.value(
+        value: services<ReflectionService>(),
+        child: EntryDetail(
+          folders: services(),
+          repository: services(),
+          id: int.tryParse(state.pathParameters['id']!) ?? -1,
+        ),
       ),
     ),
     if (kDebugMode)
       GoRoute(path: galleryPath, builder: (_, _) => const Widgetbook()),
   ],
 );
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.tab);
-  final DaybookTab tab;
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: ListView(
-      padding: const EdgeInsets.all(DaybookTokens.edge),
-      children: [
-        Text(tab.label(context.strings), style: context.type.headlineMedium),
-        const SizedBox(height: DaybookTokens.lg),
-        Text(
-          context.strings.pending,
-          style: context.type.bodyLarge!.copyWith(color: context.tokens.muted),
-        ),
-      ],
-    ),
-  );
-}

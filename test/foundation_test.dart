@@ -331,7 +331,13 @@ void main() {
             .first,
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('1 entry'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ListTile),
+          matching: find.textContaining('1 entry'),
+        ),
+        findsOneWidget,
+      );
       await unmount(tester);
     },
   );

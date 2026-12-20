@@ -1,5 +1,3 @@
-import '../../../core/security/locked_notes.dart';
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,10 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/daybook.dart';
+import '../../../core/security/locked_notes.dart';
 import '../../../shared/widgets/controls.dart';
 import '../../../shared/widgets/journal_ui.dart';
 import '../../../shared/widgets/notes.dart';
 import '../../journal/data/journal_repository.dart';
+import '../../reflection/data/reflection_service.dart';
+import '../../reflection/presentation/entry_reflection.dart';
+import 'dictation.dart';
 import 'editor_cubit.dart';
 
 class EditorPage extends StatefulWidget {
@@ -21,11 +23,12 @@ class EditorPage extends StatefulWidget {
     this.selectedDate,
     this.folderId,
     this.prompt = false,
+    this.voice = false,
   });
   final JournalRepository repository;
   final int? id, folderId;
   final DateTime? selectedDate;
-  final bool prompt;
+  final bool prompt, voice;
   @override
   State<EditorPage> createState() => _EditorPageState();
 }
@@ -59,15 +62,15 @@ class _EditorPageState extends State<EditorPage> {
           selectedDate: widget.selectedDate,
           folderId: widget.folderId,
         ),
-        child: _Editor(widget.prompt),
+        child: _Editor(widget.prompt, widget.voice),
       );
     },
   );
 }
 
 class _Editor extends StatefulWidget {
-  const _Editor(this.prompt);
-  final bool prompt;
+  const _Editor(this.prompt, this.voice);
+  final bool prompt, voice;
   @override
   State<_Editor> createState() => _EditorState();
 }
@@ -79,6 +82,40 @@ class _EditorState extends State<_Editor> with WidgetsBindingObserver {
     super.initState();
     editor = context.read<EditorCubit>();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.voice) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) dictate();
+      });
+    }
+  }
+
+  Future<void> dictate() async {
+    FocusScope.of(context).unfocus();
+    final words = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const Dictation(),
+    );
+    if (mounted && words != null) editor.appendVoice(words);
+  }
+
+  Future<void> reflect() async {
+    final service = context.read<ReflectionService>();
+    final snapshot = editor.snapshot;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => RepositoryProvider.value(
+        value: service,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(T.edge),
+            child: ReflectionCard(snapshot, onResult: editor.remember),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -159,7 +196,7 @@ class _EditorState extends State<_Editor> with WidgetsBindingObserver {
                     ],
                   ),
                 if (MediaQuery.viewInsetsOf(context).bottom == 0)
-                  _Toolbar(c, addTag),
+                  _Toolbar(c, addTag, dictate, reflect),
               ],
             ),
           ),
@@ -243,6 +280,7 @@ class _WritingPaper extends StatelessWidget {
             ),
             const SizedBox(height: T.sm),
             TextFormField(
+              key: ValueKey(c.voiceRevision),
               initialValue: c.body,
               readOnly: c.busy,
               style: context.paper(context.type.bodyLarge),
@@ -276,7 +314,8 @@ class _WritingPaper extends StatelessWidget {
 }
 
 class _Toolbar extends StatelessWidget {
-  const _Toolbar(this.c, this.addTag);
+  const _Toolbar(this.c, this.addTag, this.dictate, this.reflect);
+  final VoidCallback dictate, reflect;
   final EditorCubit c;
   final VoidCallback addTag;
   @override
@@ -294,7 +333,7 @@ class _Toolbar extends StatelessWidget {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          JournalAction('mic', s.voice, null),
+          JournalAction('mic', s.voice, c.busy ? null : dictate),
           JournalAction('photo', s.photo, c.busy ? null : c.pickPhoto),
           JournalAction('tag', s.addTag, c.busy ? null : addTag),
           JournalAction(
@@ -313,7 +352,7 @@ class _Toolbar extends StatelessWidget {
                 : null,
           ),
           OutlinedButton.icon(
-            onPressed: null,
+            onPressed: c.canSave && !c.busy ? reflect : null,
             style: OutlinedButton.styleFrom(
               backgroundColor: context.tokens.background,
               disabledForegroundColor: context.tokens.muted,

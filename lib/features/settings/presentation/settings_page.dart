@@ -7,6 +7,8 @@ import '../../../core/security/auth_page.dart';
 import '../../../shared/widgets/controls.dart';
 import '../../../shared/widgets/journal_ui.dart';
 import '../../journal/data/journal_repository.dart';
+import '../../reflection/data/reflection_service.dart';
+import '../../reflection/presentation/model_panel.dart';
 import '../data/backups.dart';
 import '../data/preferences.dart';
 import 'data_settings.dart';
@@ -165,11 +167,17 @@ class _SettingsPageState extends State<SettingsPage> {
       section(s.aiSection),
       SettingsGroup(
         children: [
-          SettingsRow(icon: 'cpu', title: s.model, subtitle: s.notInstalled),
+          Padding(
+            padding: const EdgeInsets.all(T.edge),
+            child: ModelPanel(context.read<ReflectionService>().model),
+          ),
           SettingsRow(
             icon: 'weekly',
             title: s.weekly,
-            trailing: const Switch(value: false, onChanged: null),
+            trailing: Switch(
+              value: prefs.state['weekly'] != false,
+              onChanged: (v) => guard(() => prefs.update('weekly', v)),
+            ),
           ),
           SettingsRow(
             icon: 'offline',

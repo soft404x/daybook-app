@@ -12,6 +12,7 @@ import '../../../shared/widgets/controls.dart';
 import '../../../shared/widgets/entry_card.dart';
 import '../../../shared/widgets/journal_ui.dart';
 import '../../../shared/widgets/notes.dart';
+import '../../reflection/data/reflection_service.dart';
 import 'journal_cubit.dart';
 
 class JournalPage extends StatelessWidget {
@@ -23,8 +24,17 @@ class JournalPage extends StatelessWidget {
       final today = state.today;
       final cards = <Widget>[
         if (!state.moods) _Prompt(),
-        if (!state.moods && state.weekly != null) _Weekly(state.weekly!),
-        if (!state.moods && state.plan.isNotEmpty) _Plan(state.plan),
+        if (!state.moods &&
+            state.weekly != null &&
+            context.read<ReflectionService>().enabled)
+          InkWell(
+            onTap: () => context.go("/reflect"),
+            child: _Weekly(state.weekly!),
+          ),
+        if (!state.moods && state.todayPlan.isNotEmpty)
+          _Plan(state.todayPlan, s.today),
+        if (!state.moods && state.plan.isNotEmpty)
+          _Plan(state.plan, s.tomorrow),
       ];
       return SafeArea(
         child: state.failed
@@ -157,7 +167,12 @@ class _Tiles extends StatelessWidget {
         for (final (icon, label, active, action)
             in <(String, String, bool, VoidCallback?)>[
               ('notes', s.notes, !moods, () => select(false)),
-              ('voice', s.voice, false, null),
+              (
+                'voice',
+                s.voice,
+                false,
+                () => context.push('/write?voice=true'),
+              ),
               ('moods', s.moods, moods, () => select(true)),
               ('folders', s.folders, false, () => context.push('/collections')),
             ])
@@ -247,7 +262,8 @@ class _Prompt extends StatelessWidget {
 }
 
 class _Plan extends StatelessWidget {
-  const _Plan(this.items);
+  const _Plan(this.items, this.label);
+  final String label;
   final List<PlanItem> items;
   @override
   Widget build(BuildContext context) => StickyNote(
@@ -255,18 +271,25 @@ class _Plan extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.strings.tomorrow,
-          style: context.paper(context.type.titleSmall),
-        ),
+        Text(label, style: context.paper(context.type.titleSmall)),
         for (final item in items)
           Row(
             children: [
               Checkbox(
                 value: item.done,
-                onChanged: null,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
+                onChanged: (v) async {
+                  try {
+                    await context.read<JournalCubit>().reflections.check(
+                      item.id,
+                      v == true,
+                    );
+                  } catch (_) {
+                    if (context.mounted) {
+                      context.message(context.strings.writeError);
+                    }
+                  }
+                },
+                semanticLabel: item.description,
               ),
               Expanded(
                 child: Text(

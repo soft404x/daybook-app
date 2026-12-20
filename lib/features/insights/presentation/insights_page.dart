@@ -8,6 +8,7 @@ import '../../../shared/models/note.dart';
 import '../../../shared/widgets/controls.dart';
 import '../../../shared/widgets/journal_ui.dart';
 import '../../../shared/widgets/notes.dart';
+import '../../reflection/data/reflection_service.dart';
 import '../domain/insights.dart';
 import 'insights_cubit.dart';
 import 'mood_chart.dart';
@@ -187,9 +188,24 @@ class _Stats extends StatelessWidget {
   }
 }
 
-class _Summary extends StatelessWidget {
+class _Summary extends StatefulWidget {
   const _Summary(this.data);
   final Insights data;
+  @override
+  State<_Summary> createState() => _SummaryState();
+}
+
+class _SummaryState extends State<_Summary> {
+  Insights get data => widget.data;
+  late Future<String> summary = load();
+  Future<String> load() =>
+      context.read<ReflectionService>().summary(data.start, data.end);
+  @override
+  void didUpdateWidget(_Summary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (data.period == Period.week && data != oldWidget.data) summary = load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
@@ -227,7 +243,16 @@ class _Summary extends StatelessWidget {
             ],
           ),
           const SizedBox(height: T.xs),
-          Text(text, style: context.paper(context.type.bodyMedium)),
+          if (data.period == Period.week)
+            FutureBuilder(
+              future: summary,
+              builder: (context, snapshot) => Text(
+                snapshot.data?.isNotEmpty == true ? snapshot.data! : text,
+                style: context.paper(context.type.bodyMedium),
+              ),
+            )
+          else
+            Text(text, style: context.paper(context.type.bodyMedium)),
           const SizedBox(height: T.md),
         ],
       ),

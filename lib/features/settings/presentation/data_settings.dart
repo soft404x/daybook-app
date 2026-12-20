@@ -11,9 +11,10 @@ import '../../../core/security/locked_notes.dart';
 import '../../../shared/widgets/controls.dart';
 import '../../../shared/widgets/journal_ui.dart';
 import '../../journal/data/journal_repository.dart';
+import '../../reflection/data/reflection_service.dart';
 import '../data/backups.dart';
-import '../data/preferences.dart';
 import '../data/journal_pdf.dart';
+import '../data/preferences.dart';
 
 enum _Format { encrypted, plain, pdf }
 
@@ -196,6 +197,8 @@ class _DataSettingsState extends State<DataSettings> {
     if (!await confirmAction(context, s.deleteAll, s.deleteWarning)) {
       return false;
     }
+    if (!mounted) return false;
+    await context.read<ReflectionService>().model.remove();
     if (prefs.native) await widget.reminders.cancel();
     await widget.backups.erase();
     await prefs.reset();

@@ -8,16 +8,20 @@ import 'app/l10n/strings.dart';
 import 'app/session.dart';
 import 'app/theme/daybook.dart';
 import 'core/notifications/reminders.dart';
+import 'features/reflection/data/model_manager.dart';
 import 'features/settings/data/preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   configureServices(GetIt.I);
   runApp(
-    MainApp(
-      router: GetIt.I<GoRouter>(),
-      preferences: GetIt.I(),
-      reminders: GetIt.I(),
+    BlocProvider.value(
+      value: GetIt.I<ModelManager>(),
+      child: MainApp(
+        router: GetIt.I<GoRouter>(),
+        preferences: GetIt.I(),
+        reminders: GetIt.I(),
+      ),
     ),
   );
 }

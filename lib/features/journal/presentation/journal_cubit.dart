@@ -3,11 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/utils/iso_week.dart';
 import '../../insights/domain/statistics.dart';
 import '../../reflection/data/reflection_repository.dart';
 import '../data/journal_repository.dart';
-
-import '../../../core/utils/iso_week.dart';
 
 class JournalState {
   const JournalState({
@@ -17,13 +16,14 @@ class JournalState {
     this.failed = false,
     this.moods = false,
     this.plan = const [],
+    this.todayPlan = const [],
     this.weekly,
   });
   final List<Entry> entries;
   final DateTime? today;
   final int streak;
   final bool failed, moods;
-  final List<PlanItem> plan;
+  final List<PlanItem> plan, todayPlan;
   final String? weekly;
 }
 
@@ -36,7 +36,7 @@ class JournalCubit extends Cubit<JournalState> {
   final _streams = <StreamSubscription<dynamic>>[];
   Timer? _midnight;
   List<Entry>? _items;
-  List<PlanItem> _plan = [];
+  List<PlanItem> _plan = [], _todayPlan = [];
   String? _weekly;
   bool _moods = false;
   void filter(bool moods) {
@@ -63,6 +63,7 @@ class JournalCubit extends Cubit<JournalState> {
             ? entries.where((e) => e.mood != null).toList()
             : entries,
         plan: _plan,
+        todayPlan: _todayPlan,
         weekly: _weekly,
       ),
     );
@@ -80,6 +81,7 @@ class JournalCubit extends Cubit<JournalState> {
     _stop();
     _items = null;
     _plan = [];
+    _todayPlan = [];
     _weekly = null;
     emit(const JournalState());
     final now = DateTime.now();
@@ -97,6 +99,12 @@ class JournalCubit extends Cubit<JournalState> {
       }, onError: error),
     );
     _streams.add(
+      reflections.plan(now).listen((items) {
+        _todayPlan = items;
+        _show();
+      }, onError: error),
+    );
+    _streams.add(
       reflections.plan(tomorrow).listen((items) {
         _plan = items;
         _show();
@@ -104,7 +112,12 @@ class JournalCubit extends Cubit<JournalState> {
     );
     _streams.add(
       reflections.week(isoWeek(now)).listen((items) {
-        _weekly = items.firstOrNull?.headline;
+        _weekly = items
+            .where(
+              (i) => i.status == InsightStatus.pending && i.action.isNotEmpty,
+            )
+            .firstOrNull
+            ?.headline;
         _show();
       }, onError: error),
     );

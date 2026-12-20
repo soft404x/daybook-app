@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/security/vault.dart';
+import '../../../core/utils/iso_week.dart';
 import '../../../shared/models/note.dart';
 import '../../insights/domain/statistics.dart';
 
@@ -74,6 +75,21 @@ class JournalRepository {
     },
   );
 
+  Future<List<Entry>> period(DateTime start, DateTime end) =>
+      (db.select(db.entries)
+            ..where(
+              (e) =>
+                  _visible(e) &
+                  e.draft.equals(false) &
+                  e.createdAt.isBiggerOrEqualValue(start) &
+                  e.createdAt.isSmallerThanValue(end),
+            )
+            ..orderBy([
+              (e) => OrderingTerm.desc(e.createdAt),
+              (e) => OrderingTerm.desc(e.id),
+            ]))
+          .get();
+
   Stream<List<Entry>> watch({
     bool drafts = false,
     int? collectionId,
@@ -128,6 +144,7 @@ class JournalRepository {
 
   Future<int> save({
     Vault? lockWith,
+    String? reflection,
     int? id,
     required String title,
     required String body,
@@ -175,10 +192,11 @@ class JournalRepository {
       collectionId: Value(collectionId),
       draft: Value(draft),
       draftOf: Value(draftOf),
-      aiReflection:
-          previous?.body == body &&
-              previous?.title == title &&
-              previous?.mood == mood
+      aiReflection: reflection != null
+          ? Value(reflection)
+          : previous?.body == body &&
+                previous?.title == title &&
+                previous?.mood == mood
           ? const Value.absent()
           : const Value(null),
     );
@@ -230,12 +248,25 @@ class JournalRepository {
         db.entries,
       )..where((e) => e.id.equals(replaceDraft))).go();
     }
+    if (!draft) await _invalidate(createdAt ?? previous?.createdAt ?? now);
     await _pruneTags();
     if (lockWith != null) await lockWith.setEntry(entryId, true);
     return entryId;
   });
 
+  Future<void> _invalidate(DateTime day) => (db.delete(
+    db.reflections,
+  )..where((r) => r.isoWeek.equals(isoWeek(day.toLocal())))).go();
+  Future<void> storeReflection(Entry original, String value) =>
+      db.transaction(() async {
+        final current = await get(original.id);
+        if (current != original) throw StateError('Entry changed');
+        await (db.update(db.entries)..where((e) => e.id.equals(original.id)))
+            .write(EntriesCompanion(aiReflection: Value(value)));
+      });
   Future<void> delete(int id) => db.transaction(() async {
+    final old = await get(id);
+    if (old != null && !old.draft) await _invalidate(old.createdAt);
     await (db.delete(
       db.entries,
     )..where((e) => e.id.equals(id) & _visible(e))).go();

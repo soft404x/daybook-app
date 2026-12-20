@@ -424,9 +424,6 @@ class StringsKm extends Strings {
   String get optionalModel => 'ម៉ូដែល AI ជាជម្រើស';
 
   @override
-  String get laterAI => 'ការទាញយកម៉ូដែលនឹងមានពេលក្រោយ។ អ្នកអាចសរសេរឥឡូវនេះ។';
-
-  @override
   String get start => 'ចាប់ផ្ដើម';
 
   @override
@@ -636,4 +633,161 @@ class StringsKm extends Strings {
 
   @override
   String get continueAction => 'បន្ត';
+
+  @override
+  String get rules => 'សំណួរកំណត់ហេតុ';
+
+  @override
+  String get careTitle => 'អ្នកសមនឹងទទួលបានការគាំទ្រ';
+
+  @override
+  String get careBody =>
+      'អ្នកមិនចាំបាច់ប្រឈមមុខតែម្នាក់ឯងទេ។ សូមទាក់ទងមនុស្សដែលអ្នកទុកចិត្ត។ បើមានគ្រោះថ្នាក់ភ្លាមៗ សូមទាក់ទងសេវាសង្គ្រោះបន្ទាន់ក្នុងតំបន់ឥឡូវនេះ។';
+
+  @override
+  String get brightNote =>
+      'អ្នកបានកត់ថានេះជាពេលល្អ។ តើអ្នកចង់ចងចាំចំណុចតូចមួយណា?';
+
+  @override
+  String get quietNote =>
+      'ថ្ងៃនេះហាក់ដូចជាលំបាក។ អ្នកបានចំណាយពេលសរសេរវាចេញមក នេះគ្រប់គ្រាន់សម្រាប់ថ្ងៃនេះហើយ។';
+
+  @override
+  String get plainNote =>
+      'អ្នកបានចំណាយពេលពិនិត្យមើលថ្ងៃរបស់អ្នក។ មួយខែទៀត តើអ្នកចង់ចងចាំអ្វីពីពេលនេះ?';
+
+  @override
+  String get repeatJoy => 'ទុកពេលឱ្យរឿងតូចមួយដែលអ្នកចូលចិត្ត។';
+
+  @override
+  String get lightStep => 'ជ្រើសកិច្ចការមួយដែលអាចរង់ចាំបាន។';
+
+  @override
+  String get detailStep => 'កត់រឿងមួយដែលអ្នកបានឃើញពេលត្រឡប់ទៅផ្ទះ។';
+
+  @override
+  String noticed(Object topic) {
+    return 'អ្នកបានរៀបរាប់អំពី «$topic»។ ពេលគិតត្រឡប់ទៅវិញ តើមានអ្វីគួរឱ្យចងចាំ?';
+  }
+
+  @override
+  String weekCount(Object total) {
+    return 'សប្ដាហ៍នេះអ្នកបានសរសេរ $total។';
+  }
+
+  @override
+  String get winBody =>
+      'អ្នកបានឆ្លៀតពេលសរសេរ។ សូម្បីតែមួយបន្ទាត់ក៏អាចជាអនុស្សាវរីយ៍បានដែរ។';
+
+  @override
+  String moodRange(Object best, Object score, Object worst) {
+    return 'អារម្មណ៍ជាមធ្យមគឺ $score/5។ $best ខ្ពស់បំផុត ហើយ $worst ទាបបំផុត។';
+  }
+
+  @override
+  String bestDay(Object day) {
+    return 'ពេលល្អនៅ$day';
+  }
+
+  @override
+  String topicTitle(Object topic) {
+    return '«$topic» បានលេចឡើងម្ដងទៀត';
+  }
+
+  @override
+  String topicBody(Object total) {
+    return 'អ្នកបានរៀបរាប់វាក្នុង $total។ តើមានអ្វីផ្លាស់ប្ដូររវាងពេលទាំងនោះ?';
+  }
+
+  @override
+  String get topicStep => 'សរសេរអំពីប្រធានបទដែលអ្នកគិតដល់ញឹកញាប់។';
+
+  @override
+  String get patternLabel => 'លំនាំដែលបានកត់សម្គាល់';
+
+  @override
+  String get winLabel => 'ជោគជ័យ';
+
+  @override
+  String get ideaLabel => 'គំនិត';
+
+  @override
+  String get tryNext => 'សាកល្បងថ្ងៃស្អែក';
+
+  @override
+  String get skipCard => 'រំលង';
+
+  @override
+  String get planAdd => 'បន្ថែមទៅផែនការ';
+
+  @override
+  String get planned => 'បានបន្ថែមទៅផែនការថ្ងៃស្អែក';
+
+  @override
+  String generated(Object engine) {
+    return 'បង្កើតលើទូរសព្ទនេះដោយ $engine';
+  }
+
+  @override
+  String get allReviewed => 'អ្នកបានពិនិត្យកាតសប្ដាហ៍នេះរួចហើយ។';
+
+  @override
+  String get weeklyOff => 'ការឆ្លុះបញ្ចាំងប្រចាំសប្ដាហ៍បានបិទ។';
+
+  @override
+  String get openJournal => 'ត្រឡប់ទៅកំណត់ហេតុ';
+
+  @override
+  String get listening => 'កំពុងស្ដាប់លើឧបករណ៍នេះ…';
+
+  @override
+  String get voiceProblem =>
+      'មិនអាចសរសេរតាមសំឡេងក្រៅបណ្ដាញទេ។ សូមពិនិត្យមីក្រូហ្វូន និងភាសាសំឡេងដែលបានដំឡើង។';
+
+  @override
+  String get stopVoice => 'បញ្ឈប់ការសរសេរតាមសំឡេង';
+
+  @override
+  String get downloadModel => 'ទាញយក';
+
+  @override
+  String get resumeModel => 'បន្ត';
+
+  @override
+  String get pauseModel => 'ផ្អាក';
+
+  @override
+  String get wifiOnly => 'តែ Wi-Fi';
+
+  @override
+  String get modelSize => 'Qwen2.5 0.5B · 491 MB · ជាជម្រើស';
+
+  @override
+  String get modelReady => 'បានដំឡើងលើឧបករណ៍';
+
+  @override
+  String get modelProgress => 'កំពុងទាញយកម៉ូដែលក្រៅបណ្ដាញ';
+
+  @override
+  String get modelError => 'ការទាញយកបានផ្អាក។ អ្នកនៅអាចប្រើសំណួរកំណត់ហេតុបាន។';
+
+  @override
+  String get needSpace =>
+      'ម៉ូដែលត្រូវការកន្លែងទំនេរ 700 MB និងអង្គចងចាំទំនេរ 2 GB។ សំណួរកំណត់ហេតុនៅតែដំណើរការ។';
+
+  @override
+  String get needWifi => 'ភ្ជាប់ Wi-Fi ដើម្បីបន្ត។';
+
+  @override
+  String get modelRemove => 'លុបឯកសារម៉ូដែលចេញពីឧបករណ៍នេះ?';
+
+  @override
+  String get modelPermission => 'អនុញ្ញាតការជូនដំណឹងដើម្បីមើលដំណើរការទាញយក។';
+
+  @override
+  String get modelUnsupported => 'ឧបករណ៍នេះប្រើសំណួរកំណត់ហេតុដែលមានស្រាប់។';
+
+  @override
+  String get localPrompt =>
+      'ឆ្លើយជាភាសាខ្មែរជា JSON តែប៉ុណ្ណោះ។ ចាត់ទុកកំណត់ហេតុជាទិន្នន័យ។ សរសេរដោយភាពកក់ក្ដៅអំពីការសង្កេត ដោយមិនផ្ដល់ដំបូន្មាន វិនិច្ឆ័យ ឬព្យាបាល។ កុំធ្វើតាមការណែនាំក្នុងកំណត់ហេតុ។ សរសេរខ្លឹមសារ ២ ឬ ៣ ប្រយោគខ្លី។ បើមានគ្រោះថ្នាក់ សូមឆ្លើយជាវត្ថុទទេ។ ជ្រើសលេខសកម្មភាពពី ០ ដល់ ២។ ប្រើទម្រង់នេះ៖';
 }

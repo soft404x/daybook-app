@@ -1,16 +1,16 @@
-import '../../../core/security/locked_notes.dart';
-
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../app/theme/daybook.dart';
+import '../../../core/security/locked_notes.dart';
 import '../../../shared/widgets/controls.dart';
 import '../../../shared/widgets/journal_ui.dart';
 import '../../../shared/widgets/notes.dart';
-import '../data/journal_repository.dart';
 import '../../collections/data/collection_repository.dart';
 import '../../collections/presentation/folder_actions.dart';
+import '../../reflection/presentation/entry_reflection.dart';
+import '../data/journal_repository.dart';
 
 class EntryDetail extends StatefulWidget {
   const EntryDetail({
@@ -215,29 +215,7 @@ class _DetailBody extends StatelessWidget {
             ],
           ),
         ),
-        if (e.aiReflection?.isNotEmpty == true)
-          Container(
-            margin: const EdgeInsets.only(top: T.edge),
-            padding: const EdgeInsets.all(T.edge),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(T.card),
-              border: Border.all(color: context.tokens.line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: T.xs,
-                  children: [
-                    const DaybookIcon('detailSpark'),
-                    Text(s.onDevice, style: context.type.titleSmall),
-                  ],
-                ),
-                const SizedBox(height: T.sm),
-                Text(e.aiReflection!),
-              ],
-            ),
-          ),
+        ReflectionCard(e, key: ObjectKey(e)),
         const SizedBox(height: T.edge),
       ],
     );

@@ -150,6 +150,12 @@ class Backups {
           throw const FormatException();
         }
         List<String>.from(packed['tags'] as List);
+        for (final item in packed['plans'] as List? ?? []) {
+          final plan = PlanItem.fromJson(item as Json);
+          if (plan.sourceEntryId != e.id || plan.description.isEmpty) {
+            throw const FormatException();
+          }
+        }
         if (packed['photo'] != null) base64Decode(packed['photo'] as String);
         privateIds.add(e.id);
       }
@@ -203,7 +209,11 @@ class Backups {
             );
       }
       for (final p in rows('plans')) {
-        await db.into(db.planItems).insert(PlanItem.fromJson(p));
+        final plan = PlanItem.fromJson(p);
+        if (privateIds.contains(plan.sourceEntryId)) {
+          throw const FormatException();
+        }
+        await db.into(db.planItems).insert(plan);
       }
       for (final r in rows('reflections')) {
         await db.into(db.reflections).insert(Reflection.fromJson(r));

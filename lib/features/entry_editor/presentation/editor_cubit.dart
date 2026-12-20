@@ -1,5 +1,3 @@
-import '../../../core/security/vault.dart';
-
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -8,6 +6,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/db/database.dart';
+import '../../../core/security/vault.dart';
 import '../../../shared/models/note.dart';
 import '../../journal/data/journal_repository.dart';
 
@@ -42,6 +42,7 @@ class EditorCubit extends Cubit<({SaveState status, int revision})> {
                 now.second,
               ));
     title = entry?.title ?? '';
+    reflection = entry?.aiReflection;
     body = entry?.body ?? '';
     mood = entry?.mood;
     color = entry?.noteColor ?? NoteColor.yellow;
@@ -54,6 +55,31 @@ class EditorCubit extends Cubit<({SaveState status, int revision})> {
   late final DateTime date;
   late int? draftId;
   late String title, body;
+  String? reflection;
+  Entry get snapshot => Entry(
+    id: originalId ?? 0,
+    title: title,
+    body: body,
+    mood: mood,
+    noteColor: color,
+    createdAt: date,
+    updatedAt: date,
+    isLocked: false,
+    draft: true,
+    aiReflection: reflection,
+  );
+  int voiceRevision = 0;
+  void appendVoice(String words) {
+    voiceRevision++;
+    change(body: body.isEmpty ? words : '${body.trimRight()} $words');
+  }
+
+  void remember(String value) {
+    if (isClosed || busy) return;
+    reflection = value;
+    change();
+  }
+
   late NoteColor color;
   late Mood? mood;
   late List<String> tags;
@@ -69,6 +95,7 @@ class EditorCubit extends Cubit<({SaveState status, int revision})> {
 
   void change({String? title, String? body, NoteColor? color, Mood? mood}) {
     if (busy) return;
+    if (title != null || body != null || mood != null) reflection = null;
     this.title = title ?? this.title;
     this.body = body ?? this.body;
     this.color = color ?? this.color;
@@ -170,6 +197,7 @@ class EditorCubit extends Cubit<({SaveState status, int revision})> {
           } else {
             final id = await repository.save(
               lockWith: vault,
+              reflection: reflection,
               id: publish ? originalId ?? draftId : draftId,
               title: title,
               body: body,

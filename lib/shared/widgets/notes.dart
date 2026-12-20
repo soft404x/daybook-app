@@ -89,7 +89,14 @@ class _Fold extends CustomPainter {
 }
 
 class StackedNote extends StatelessWidget {
-  const StackedNote({super.key, required this.color, required this.child});
+  const StackedNote({
+    super.key,
+    required this.color,
+    required this.child,
+    this.inset = DaybookTokens.md,
+    this.foldSize = DaybookTokens.fold,
+  });
+  final double inset, foldSize;
   final NoteColor color;
   final Widget child;
   @override
@@ -100,10 +107,15 @@ class StackedNote extends StatelessWidget {
         Positioned.fill(
           child: Transform.rotate(
             angle: angle,
-            child: StickyNote(color: color, child: const SizedBox.shrink()),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: DaybookTokens.papers[color]!.$1.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(DaybookTokens.note),
+              ),
+            ),
           ),
         ),
-      StickyNote(color: color, child: child),
+      StickyNote(color: color, inset: inset, foldSize: foldSize, child: child),
     ],
   );
 }

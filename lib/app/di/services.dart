@@ -10,7 +10,12 @@ import '../../features/collections/data/collection_repository.dart';
 import '../../features/insights/domain/insights.dart';
 import '../../features/insights/domain/statistics.dart';
 import '../../features/journal/data/journal_repository.dart';
+import '../../features/reflection/data/local_llm_engine.dart';
+import '../../features/reflection/data/model_manager.dart';
 import '../../features/reflection/data/reflection_repository.dart';
+import '../../features/reflection/data/reflection_service.dart';
+import '../../features/reflection/domain/router.dart';
+import '../../features/reflection/domain/rules.dart';
 import '../../features/settings/data/backups.dart';
 import '../../features/settings/data/preferences.dart';
 import '../router/router.dart';
@@ -43,6 +48,21 @@ void configureServices(GetIt services, {DaybookDatabase? database}) {
   services.registerLazySingleton(() => JournalRepository(services()));
   services.registerLazySingleton(() => CollectionRepository(services()));
   services.registerLazySingleton(() => ReflectionRepository(services()));
+  services.registerLazySingleton(
+    () => ModelManager(services(), services()),
+    dispose: (m) => m.close(),
+  );
+  services.registerLazySingleton(
+    () => ReflectionService(
+      services(),
+      services(),
+      ReflectionEngineRouter(
+        RuleBasedEngine(tags: services<JournalRepository>().tagsFor),
+        LocalLlmEngine(PhoneGenerator(services())),
+      ),
+      services(),
+    ),
+  );
   services.registerSingleton(const CurrentStreak());
   services.registerSingleton(const CalculateStatistics());
   services.registerSingleton(BuildInsights(services()));

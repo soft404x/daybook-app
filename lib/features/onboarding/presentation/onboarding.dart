@@ -6,6 +6,8 @@ import '../../../shared/models/note.dart';
 import '../../../shared/widgets/controls.dart';
 import '../../../shared/widgets/journal_ui.dart';
 import '../../../shared/widgets/notes.dart';
+import '../../reflection/data/model_manager.dart';
+import '../../reflection/presentation/model_panel.dart';
 import '../../settings/data/preferences.dart';
 
 class Onboarding extends StatefulWidget {
@@ -90,12 +92,10 @@ class _OnboardingState extends State<Onboarding> {
                         children: [
                           Text(s.optionalModel, style: context.type.titleSmall),
                           const SizedBox(height: T.sm),
-                          Text(
-                            s.laterAI,
-                            style: context.type.labelMedium!.copyWith(
-                              color: context.tokens.muted,
-                            ),
-                          ),
+                          if (context.read<ModelManager?>() case final manager?)
+                            ModelPanel(manager, welcome: true)
+                          else
+                            Text(s.rules),
                         ],
                       ),
                     ),

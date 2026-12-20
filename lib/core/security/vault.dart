@@ -3,9 +3,15 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../db/database.dart';
+import '../utils/iso_week.dart';
 import 'protection.dart';
 
-typedef ProtectedNote = ({Entry entry, List<String> tags, Uint8List? photo});
+typedef ProtectedNote = ({
+  Entry entry,
+  List<String> tags,
+  Uint8List? photo,
+  List<PlanItem> plans,
+});
 
 class Vault {
   Vault(this.db, this.security);
@@ -71,6 +77,17 @@ class Vault {
 
   Future<void> _seal(Entry row, Envelope key, bool individual) async {
     final id = row.id;
+    final plans = await (db.select(
+      db.planItems,
+    )..where((p) => p.sourceEntryId.equals(row.id))).get();
+    if (!row.draft) {
+      await (db.delete(
+        db.reflections,
+      )..where((r) => r.isoWeek.equals(isoWeek(row.createdAt.toLocal())))).go();
+    }
+    await (db.delete(
+      db.planItems,
+    )..where((p) => p.sourceEntryId.equals(row.id))).go();
     final tags = db.tags, links = db.entryTags;
     final names =
         await (db.select(tags).join([
@@ -85,6 +102,7 @@ class Vault {
       'title': row.title,
       'body': row.body,
       'reflection': row.aiReflection,
+      'plans': [for (final p in plans) p.toJson()],
       'tags': names,
       'photo': image == null ? null : base64Encode(image.bytes),
     });
@@ -115,6 +133,10 @@ class Vault {
         body: data['body'] as String,
         aiReflection: Value(data['reflection'] as String?),
       ),
+      plans: [
+        for (final item in data['plans'] as List? ?? [])
+          PlanItem.fromJson(item as Map<String, dynamic>),
+      ],
       tags: List<String>.from(data['tags'] as List),
       photo: data['photo'] == null
           ? null
@@ -155,6 +177,18 @@ class Vault {
         isLocked: const Value(false),
       ),
     );
+    for (final p in data.plans) {
+      await db
+          .into(db.planItems)
+          .insert(
+            PlanItemsCompanion.insert(
+              description: p.description,
+              forDate: p.forDate,
+              done: Value(p.done),
+              sourceEntryId: Value(id),
+            ),
+          );
+    }
     if (data.photo != null) {
       await db
           .into(db.entryPhotos)

@@ -5,11 +5,12 @@ import '../../../core/db/database.dart';
 class ReflectionRepository {
   ReflectionRepository(this.db);
   final DaybookDatabase db;
-  Stream<List<Reflection>> week(String isoWeek) =>
+  Stream<List<Reflection>> week(String isoWeek) => _byWeek(isoWeek).watch();
+  Future<List<Reflection>> loadWeek(String isoWeek) => _byWeek(isoWeek).get();
+  SimpleSelectStatement<Reflections, Reflection> _byWeek(String isoWeek) =>
       (db.select(db.reflections)
-            ..where((r) => r.isoWeek.equals(isoWeek))
-            ..orderBy([(r) => OrderingTerm.asc(r.id)]))
-          .watch();
+        ..where((r) => r.isoWeek.equals(isoWeek))
+        ..orderBy([(r) => OrderingTerm.asc(r.id)]));
   Future<int> add({
     required String isoWeek,
     required InsightType type,
@@ -65,4 +66,33 @@ class ReflectionRepository {
       );
   Future<int> removePlan(int id) =>
       (db.delete(db.planItems)..where((p) => p.id.equals(id))).go();
+
+  Future<void> planOnce(String text, {int? source}) => db.transaction(() async {
+    if (text.trim().isEmpty) throw const FormatException();
+    final now = DateTime.now();
+    final date = DateTime(now.year, now.month, now.day + 1);
+    final existing =
+        await (db.select(db.planItems)..where(
+              (p) => p.forDate.equals(date) & p.description.equals(text.trim()),
+            ))
+            .get();
+    if (existing.isEmpty) await addPlan(text, date, sourceEntryId: source);
+  });
+
+  Future<void> decide(Reflection item, bool accept) => db.transaction(() async {
+    final count =
+        await (db.update(db.reflections)..where(
+              (r) =>
+                  r.id.equals(item.id) &
+                  r.status.equalsValue(InsightStatus.pending),
+            ))
+            .write(
+              ReflectionsCompanion(
+                status: Value(
+                  accept ? InsightStatus.accepted : InsightStatus.skipped,
+                ),
+              ),
+            );
+    if (count == 1 && accept) await planOnce(item.action);
+  });
 }
