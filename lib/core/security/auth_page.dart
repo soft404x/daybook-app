@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/daybook.dart';
 import '../../features/settings/data/preferences.dart';
 import '../../shared/models/note.dart';
+import '../../shared/widgets/controls.dart';
 import '../../shared/widgets/journal_ui.dart';
 import 'protection.dart';
 
@@ -149,16 +149,7 @@ class _PinPageState extends State<PinPage> {
                       color: T.papers[NoteColor.yellow]!.$1,
                       borderRadius: BorderRadius.circular(T.lg),
                     ),
-                    child: SvgPicture.asset(
-                      'assets/icons/lock-keyhole.svg',
-                      width: T.xl,
-                      height: T.xl,
-                      colorFilter: const ColorFilter.mode(
-                        T.black,
-                        BlendMode.srcIn,
-                      ),
-                      excludeFromSemantics: true,
-                    ),
+                    child: const DaybookIcon('pinLock', color: T.black),
                   ),
                   const SizedBox(height: T.edge),
                   Text(
