@@ -15,6 +15,9 @@ import java.util.TimeZone
 class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        engine.platformViewsController.registry.registerViewFactory(
+            "daybook/tabs", DaybookTabsFactory(engine.dartExecutor.binaryMessenger)
+        )
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         MethodChannel(engine.dartExecutor.binaryMessenger, "daybook/device")
             .setMethodCallHandler { call, result ->

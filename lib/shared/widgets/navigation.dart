@@ -1,8 +1,12 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/daybook.dart';
 import '../../app/l10n/strings.dart';
-import 'controls.dart';
+
 
 enum DaybookTab {
   journal,
@@ -30,102 +34,100 @@ class DaybookNavBar extends StatelessWidget {
   final DaybookTab selected;
   final ValueChanged<DaybookTab> onSelected;
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: context.tokens.background,
-      border: Border(top: BorderSide(color: context.tokens.line)),
-    ),
-    child: SafeArea(
-      top: false,
-      minimum: const EdgeInsets.fromLTRB(
-        DaybookTokens.sm,
-        DaybookTokens.sm,
-        DaybookTokens.sm,
-        DaybookTokens.navBottom,
-      ),
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final large =
-              MediaQuery.textScalerOf(context).scale(DaybookTokens.row) *
-                  DaybookTab.values.length >
-              box.maxWidth;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final tab in DaybookTab.values)
-                    Expanded(child: _item(context, tab, large)),
-                ],
-              ),
-              if (large)
-                ExcludeSemantics(
-                  child: Text(
-                    selected.label(context.strings),
-                    style: context.type.labelSmall,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-            ],
-          );
+  Widget build(BuildContext context) {
+    final labels=[for(final tab in DaybookTab.values) tab.label(context.strings)];
+    void select(int index)=>onSelected(DaybookTab.values[index]);
+    final palette=context.tokens;
+    final dark=Theme.of(context).brightness==Brightness.dark;
+    if(Platform.isIOS||Platform.isAndroid){
+      return _SystemTabs(
+        key:ValueKey(dark),
+        onSelect:select,
+        config:{
+          'index':selected.index,
+          'labels':labels,
+          'dark':dark,
+          'surface':palette.background.toARGB32(),
+          'indicator':palette.line.toARGB32(),
+          'ink':palette.ink.toARGB32(),
+          'muted':palette.muted.toARGB32(),
         },
-      ),
-    ),
-  );
-  Widget _item(BuildContext context, DaybookTab tab, bool large) {
-    final active = tab == selected;
-    final item = Semantics(
-      label: large ? tab.label(context.strings) : null,
-      button: true,
-      selected: active,
-      child: InkWell(
-        onTap: () => onSelected(tab),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: DaybookTokens.row),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: DaybookTokens.row,
-                height: DaybookTokens.navHeight,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: active ? DaybookTokens.black : null,
-                  borderRadius: BorderRadius.circular(DaybookTokens.pill),
-                  border:
-                      active && context.tokens.background == DaybookTokens.black
-                      ? Border.all(color: context.tokens.muted)
-                      : null,
-                ),
-                child: DaybookIcon(
-                  tab.name,
-                  color: active ? DaybookTokens.white : context.tokens.muted,
-                ),
-              ),
-              if (!large) ...[
-                const SizedBox(height: DaybookTokens.navGap),
-                Text(
-                  tab.label(context.strings),
-                  textAlign: TextAlign.center,
-                  style: context.type.labelSmall!.copyWith(
-                    color: active ? context.tokens.ink : context.tokens.muted,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+      );
+    }
+
+    // Desktop hosts and widget tests don't embed a mobile platform view.
+    const icons=[Icons.menu_book,Icons.calendar_month,Icons.auto_awesome,Icons.bar_chart,Icons.settings];
+    return NavigationBar(
+      selectedIndex:selected.index,
+      onDestinationSelected:select,
+      destinations:[
+        for(final tab in DaybookTab.values)
+          NavigationDestination(icon:Icon(icons[tab.index]),label:labels[tab.index]),
+      ],
+    );
+  }
+}
+
+class _SystemTabs extends StatefulWidget{
+  const _SystemTabs({super.key,required this.config,required this.onSelect});
+  final Map<String,Object> config;
+  final ValueChanged<int> onSelect;
+  @override State<_SystemTabs> createState()=>_SystemTabsState();
+}
+
+class _SystemTabsState extends State<_SystemTabs>{
+  static const viewType='daybook/tabs';
+  MethodChannel? _channel;
+  double _height=Platform.isIOS?DaybookTokens.iosTabs:DaybookTokens.androidTabs;
+
+  Future<void> _created(int id)async{
+    if(!mounted)return;
+    _channel?.setMethodCallHandler(null);
+    final channel=_channel=MethodChannel('$viewType/$id');
+    channel.setMethodCallHandler((call)async{
+      if(call.method!='select'||!mounted)return;
+      final index=call.arguments;
+      if(index is int && index>=0 && index<DaybookTab.values.length){
+        widget.onSelect(index);
+      }
+    });
+    await _update();
+    if(!Platform.isIOS||!mounted)return;
+    final height=await channel.invokeMethod<double>('height');
+    if(mounted && channel==_channel && height!=null && height!=_height){
+      setState(()=>_height=height);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_SystemTabs oldWidget){
+    super.didUpdateWidget(oldWidget);
+    unawaited(_update());
+  }
+
+  Future<void> _update()async{
+    await _channel?.invokeMethod<void>('update',widget.config);
+  }
+
+  @override
+  void dispose(){
+    _channel?.setMethodCallHandler(null);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context){
+    final inset=MediaQuery.paddingOf(context).bottom;
+    return ColoredBox(
+      color:context.tokens.background,
+      child:SizedBox(
+        height:_height+inset,
+        child:Platform.isIOS
+          ?UiKitView(viewType:viewType,creationParams:widget.config,creationParamsCodec:const StandardMessageCodec(),onPlatformViewCreated:_created)
+          :Padding(padding:EdgeInsets.only(bottom:inset),child:AndroidView(
+            viewType:viewType,creationParams:widget.config,creationParamsCodec:const StandardMessageCodec(),onPlatformViewCreated:_created,
+          )),
       ),
     );
-    return large
-        ? Tooltip(
-            message: tab.label(context.strings),
-            excludeFromSemantics: true,
-            child: item,
-          )
-        : item;
   }
 }

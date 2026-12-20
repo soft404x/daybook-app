@@ -16,6 +16,7 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DaybookDevice") {
+      registrar.register(DaybookTabsFactory(messenger: registrar.messenger()), withId: "daybook/tabs")
       FlutterMethodChannel(name: "daybook/device", binaryMessenger: registrar.messenger())
         .setMethodCallHandler { call, result in
           switch call.method {

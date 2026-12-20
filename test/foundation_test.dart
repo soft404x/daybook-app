@@ -89,7 +89,7 @@ void main() {
     tester,
   ) async {
     await launch(tester);
-    verifyIcons(tester, DaybookTab.values.map((tab) => tab.name).toList(), 22);
+    expect(find.byType(NavigationDestination),findsNWidgets(DaybookTab.values.length));
     for (final tab in DaybookTab.values) {
       final nav = find.byType(DaybookNavBar);
       final title = tab.label(Strings.of(tester.element(nav)));
@@ -97,7 +97,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<DaybookNavBar>(nav).selected, tab);
       expect(find.text(title), findsNWidgets(2));
-      expect(tester.getSize(nav).height, 84);
+      expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,tab.index);
     }
     await unmount(tester);
   });

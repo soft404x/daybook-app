@@ -77,7 +77,7 @@ class DaybookTokens extends ThemeExtension<DaybookTokens> {
       heroNote = 160.0,
       heroFront = 200.0;
   static const chip = Color(0xafffffff);
-  static const navHeight = 30.0, navGap = 3.0, navBottom = 20.0;
+  static const iosTabs = 49.0, androidTabs = 80.0;
   static const shadow = BoxShadow(
     color: Color(0x23000000),
     offset: Offset(0, 1),
