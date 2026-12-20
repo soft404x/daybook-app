@@ -70,6 +70,12 @@ class DaybookTokens extends ThemeExtension<DaybookTokens> {
       cellRadius = 6.0,
       chartMargin = 21.0,
       plotLabel = 22.0;
+  static const keySize = 76.0,
+      lockHero = 72.0,
+      heroHeight = 270.0,
+      heroWidth = 342.0,
+      heroNote = 160.0,
+      heroFront = 200.0;
   static const chip = Color(0xafffffff);
   static const navHeight = 30.0, navGap = 3.0, navBottom = 20.0;
   static const shadow = BoxShadow(

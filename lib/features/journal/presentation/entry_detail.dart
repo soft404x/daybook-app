@@ -1,3 +1,5 @@
+import '../../../core/security/locked_notes.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -127,7 +129,17 @@ class _EntryDetailState extends State<EntryDetail> {
                   const NoteSkeleton()
                 else ...[
                   Expanded(child: _DetailBody(details)),
-                  _EditActions(widget.id, reload),
+                  _EditActions(
+                    widget.id,
+                    reload,
+                    () => lockItem(
+                      context,
+                      widget.repository.db,
+                      widget.id,
+                      done: back,
+                    ),
+                    back,
+                  ),
                 ],
               ],
             );
@@ -233,9 +245,9 @@ class _DetailBody extends StatelessWidget {
 }
 
 class _EditActions extends StatelessWidget {
-  const _EditActions(this.id, this.reload);
+  const _EditActions(this.id, this.reload, this.lock, this.back);
   final int id;
-  final VoidCallback reload;
+  final VoidCallback reload, lock, back;
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
@@ -252,8 +264,14 @@ class _EditActions extends StatelessWidget {
                 foregroundColor: T.white,
               ),
               onPressed: () async {
-                await context.push<bool>('/write?id=$id');
-                if (context.mounted) reload();
+                final locked = await context.push<bool>('/write?id=$id');
+                if (context.mounted) {
+                  if (locked == true) {
+                    back();
+                  } else {
+                    reload();
+                  }
+                }
               },
               icon: const DaybookIcon('edit', color: T.white),
               label: Text(s.editEntry),
@@ -264,7 +282,7 @@ class _EditActions extends StatelessWidget {
               shape: BoxShape.circle,
               color: context.tokens.surface,
             ),
-            child: JournalAction('detailLock', s.entryLock, null),
+            child: JournalAction('detailLock', s.entryLock, lock),
           ),
         ],
       ),

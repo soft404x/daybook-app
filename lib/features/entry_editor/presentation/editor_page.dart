@@ -1,3 +1,5 @@
+import '../../../core/security/locked_notes.dart';
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -130,7 +132,7 @@ class _EditorState extends State<_Editor> with WidgetsBindingObserver {
       listener: (context, state) {
         if (state.status == SaveState.done) {
           if (context.canPop()) {
-            context.pop(true);
+            context.pop(c.locked);
           } else {
             context.go('/journal');
           }
@@ -295,7 +297,21 @@ class _Toolbar extends StatelessWidget {
           JournalAction('mic', s.voice, null),
           JournalAction('photo', s.photo, c.busy ? null : c.pickPhoto),
           JournalAction('tag', s.addTag, c.busy ? null : addTag),
-          JournalAction('entryLock', s.entryLock, null),
+          JournalAction(
+            'entryLock',
+            s.entryLock,
+            c.canSave && !c.busy
+                ? () async {
+                    if (await approveLock(context, s.lockAndSave) &&
+                        context.mounted) {
+                      await c.finish(
+                        publish: true,
+                        vault: vaultFor(context, c.repository.db),
+                      );
+                    }
+                  }
+                : null,
+          ),
           OutlinedButton.icon(
             onPressed: null,
             style: OutlinedButton.styleFrom(

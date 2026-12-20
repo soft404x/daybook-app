@@ -1,3 +1,5 @@
+import '../../../core/security/vault.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -128,18 +130,29 @@ class EditorCubit extends Cubit<({SaveState status, int revision})> {
   }
 
   Future<void> flush() => _queue(finish: false);
-  Future<void> finish({bool publish = false, bool discard = false}) {
+  bool locked = false;
+  Future<void> finish({
+    bool publish = false,
+    bool discard = false,
+    Vault? vault,
+  }) {
     if (busy || publish && !canSave) return Future.value();
     _timer?.cancel();
     _timer = null;
     _set(SaveState.busy);
-    return _queue(finish: true, publish: publish, discard: discard);
+    return _queue(
+      finish: true,
+      publish: publish,
+      discard: discard,
+      vault: vault,
+    );
   }
 
   // Serialize timer, lifecycle and explicit writes. Never let an older
   // autosave recreate a draft after the final transaction has completed.
   Future<void> _queue({
     required bool finish,
+    Vault? vault,
     bool publish = false,
     bool discard = false,
   }) {
@@ -156,6 +169,7 @@ class EditorCubit extends Cubit<({SaveState status, int revision})> {
             draftId = null;
           } else {
             final id = await repository.save(
+              lockWith: vault,
               id: publish ? originalId ?? draftId : draftId,
               title: title,
               body: body,
@@ -175,6 +189,7 @@ class EditorCubit extends Cubit<({SaveState status, int revision})> {
         }
         if (isClosed) return;
         if (finish) {
+          locked = vault != null;
           _set(SaveState.done);
         } else if (!busy && version == _revision && draftId != null) {
           _set(SaveState.saved);

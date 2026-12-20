@@ -421,4 +421,251 @@ class StringsEn extends Strings {
   String moodPoint(String date, String mood, String score) {
     return '$date · $mood · $score/5';
   }
+
+  @override
+  String get welcomeTitle => 'Your daily journal.\nPrivate by design.';
+
+  @override
+  String get onPhone => 'Stays on your phone';
+
+  @override
+  String get noAccount => 'No account and no cloud';
+
+  @override
+  String get localAI => 'AI that runs on-device';
+
+  @override
+  String get localOnly => 'Reflections stay on your phone';
+
+  @override
+  String get offline => 'Works offline';
+
+  @override
+  String get anywhere => 'On a bus, on a plane, anywhere';
+
+  @override
+  String get optionalModel => 'AI model, optional';
+
+  @override
+  String get laterAI =>
+      'Model downloads are coming later. You can start writing now.';
+
+  @override
+  String get start => 'Get started';
+
+  @override
+  String get skipAI => 'Skip AI for now';
+
+  @override
+  String get examplePlan => 'Walk 20 minutes\nCall home\nPlan the week';
+
+  @override
+  String get exampleDay => 'Good day';
+
+  @override
+  String get exampleWalk => 'Finished my work and went for a walk.';
+
+  @override
+  String get exampleTitle => 'Grateful for slow mornings';
+
+  @override
+  String get exampleBody => 'Tea, a quiet house and no alarm.';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get createPin => 'Create a PIN';
+
+  @override
+  String get confirmPin => 'Confirm your PIN';
+
+  @override
+  String get fourDigits => 'Choose four digits you can remember.';
+
+  @override
+  String get unlockReason => 'Enter your PIN to open your journal';
+
+  @override
+  String get biometrics => 'Use fingerprint or face';
+
+  @override
+  String get eraseDigit => 'Erase last digit';
+
+  @override
+  String get incorrect => 'Incorrect PIN. Try again.';
+
+  @override
+  String get mismatch => 'PINs didn’t match. Start again.';
+
+  @override
+  String get waitPin => 'Too many attempts. Please wait before retrying.';
+
+  @override
+  String get bioUnavailable => 'Couldn’t verify. Use your PIN.';
+
+  @override
+  String get securityError => 'Couldn’t access secure storage. Try again.';
+
+  @override
+  String get delayLabel => 'Lock after leaving';
+
+  @override
+  String get immediate => 'Immediately';
+
+  @override
+  String minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unlockFirst =>
+      'Unlock all entries and folders before turning off app lock.';
+
+  @override
+  String get lockFolder => 'Lock folder';
+
+  @override
+  String get unlockFolder => 'Remove folder lock';
+
+  @override
+  String get unlockEntry => 'Remove entry lock';
+
+  @override
+  String get viewLocked => 'View locked entries';
+
+  @override
+  String get lockAndSave => 'Save and lock this entry?';
+
+  @override
+  String get lockInfo =>
+      'Use your PIN or biometrics to view it in Collections. Remove the lock to edit it.';
+
+  @override
+  String get removeLockInfo =>
+      'This makes the content visible in your journal again.';
+
+  @override
+  String get aiSection => 'On-device AI';
+
+  @override
+  String get model => 'Model';
+
+  @override
+  String get notInstalled => 'Not installed';
+
+  @override
+  String get disclaimer =>
+      'Reflections are not medical or mental-health advice.';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get daily => 'Daily reminder';
+
+  @override
+  String get nudges => 'Streak nudges';
+
+  @override
+  String get remindText => 'Take a minute to write about your day.';
+
+  @override
+  String get nudgeText => 'Keep your writing streak going with a short note.';
+
+  @override
+  String get permissions =>
+      'Check notification and exact alarm permissions, then try again.';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get light => 'Light';
+
+  @override
+  String get dark => 'Dark';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get khmer => 'ខ្មែរ';
+
+  @override
+  String get yourData => 'Your data';
+
+  @override
+  String get exportBackup => 'Export backup';
+
+  @override
+  String get backupHint => 'JSON or PDF';
+
+  @override
+  String get importBackup => 'Import backup';
+
+  @override
+  String get deleteAll => 'Delete all data';
+
+  @override
+  String get deleteWarning =>
+      'All entries, photos, folders, reminders and settings on this device will be erased. This cannot be undone.';
+
+  @override
+  String get replaceWarning =>
+      'Import replaces the current journal, including drafts and photos. Export a backup first if you want to keep it.';
+
+  @override
+  String get passwordLabel => 'Backup password';
+
+  @override
+  String get passwordHint =>
+      'Use at least 12 characters. You’ll need this password to restore the backup.';
+
+  @override
+  String get repeatPassword => 'Repeat password';
+
+  @override
+  String get encryptedBackup => 'Password-protected JSON';
+
+  @override
+  String get plainBackup => 'Unencrypted JSON';
+
+  @override
+  String get pdfExport => 'PDF of published text';
+
+  @override
+  String get pdfHint => 'Excludes locked entries, drafts and photos.';
+
+  @override
+  String get plainWarning =>
+      'Anyone with this file can read it. Choose a private location on this device.';
+
+  @override
+  String get backupError =>
+      'Couldn’t process the backup. Check the file, password and available storage.';
+
+  @override
+  String get completed => 'Done';
+
+  @override
+  String get continueAction => 'Continue';
 }

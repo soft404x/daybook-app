@@ -156,6 +156,7 @@ class DaybookDatabase extends _$DaybookDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      await customStatement('PRAGMA secure_delete = ON');
       if (kDebugMode && _demo && details.wasCreated) {
         await _seedDemo(this, DateTime.now());
       }

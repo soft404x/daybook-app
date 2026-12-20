@@ -310,7 +310,8 @@ void main() {
       final rect = tester.getRect(finder);
       final pointer = await tester.startGesture(
         Offset(
-          rect.left + rect.width * spot.x / 6,
+          // The Sunday point sits on the exclusive right hit-test boundary.
+          rect.left + (rect.width * spot.x / 6).clamp(1.0, rect.width - 1),
           rect.top + rect.height * 0.3,
         ),
       );

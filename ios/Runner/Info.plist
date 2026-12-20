@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock your private Daybook journal with Face ID.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Daybook</string>
 	<key>CFBundleExecutable</key>

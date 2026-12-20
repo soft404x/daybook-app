@@ -1,3 +1,5 @@
+import '../../../core/security/locked_notes.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,7 +74,11 @@ class _Folder extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (folder.isLocked) {
-            context.message(s.protected);
+            showPrivate(
+              context,
+              context.read<CollectionsCubit>().repository.db,
+              folder: folder.id,
+            );
           } else {
             context.read<CollectionsCubit>().open(folder);
           }

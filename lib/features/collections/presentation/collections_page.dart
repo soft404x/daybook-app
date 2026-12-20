@@ -1,3 +1,5 @@
+import '../../../core/security/locked_notes.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -145,11 +147,23 @@ class _CollectionsPageState extends State<CollectionsPage> {
     final s = context.strings;
     if (state.browsing) return FolderGrid(state);
     if (state.filter == LibraryFilter.locked) {
-      if (state.folders.isNotEmpty) return FolderGrid(state);
-      return SliverToBoxAdapter(
-        child: Center(
-          child: Text(state.locked == 0 ? s.noLocked : s.protected),
-        ),
+      return SliverMainAxisGroup(
+        slivers: [
+          if (state.locked > 0)
+            SliverToBoxAdapter(
+              child: FilledButton(
+                onPressed: () => showPrivate(
+                  context,
+                  context.read<CollectionsCubit>().repository.db,
+                ),
+                child: Text(s.viewLocked),
+              ),
+            ),
+          if (state.folders.isNotEmpty)
+            FolderGrid(state)
+          else if (state.locked == 0)
+            SliverToBoxAdapter(child: Center(child: Text(s.noLocked))),
+        ],
       );
     }
     if (state.entries.isNotEmpty) return EntryGrid(state.entries);
@@ -215,11 +229,19 @@ class _Header extends StatelessWidget {
           PopupMenuButton<String>(
             tooltip: s.more,
             icon: const DaybookIcon('more'),
-            onSelected: (action) => action == 'edit'
+            onSelected: (action) => action == 'lock'
+                ? lockItem(
+                    context,
+                    cubit.repository.db,
+                    folder.id,
+                    folder: true,
+                  )
+                : action == 'edit'
                 ? editFolder(context, cubit.repository, folder)
                 : deleteFolder(context, cubit.repository, folder),
             itemBuilder: (_) => [
               PopupMenuItem(value: 'edit', child: Text(s.editFolder)),
+              PopupMenuItem(value: 'lock', child: Text(s.lockFolder)),
               PopupMenuItem(value: 'delete', child: Text(s.deleteFolder)),
             ],
           ),

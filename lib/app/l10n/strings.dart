@@ -831,6 +831,462 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'{date} · {mood} · {score}/5'**
   String moodPoint(String date, String mood, String score);
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily journal.\nPrivate by design.'**
+  String get welcomeTitle;
+
+  /// No description provided for @onPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays on your phone'**
+  String get onPhone;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account and no cloud'**
+  String get noAccount;
+
+  /// No description provided for @localAI.
+  ///
+  /// In en, this message translates to:
+  /// **'AI that runs on-device'**
+  String get localAI;
+
+  /// No description provided for @localOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflections stay on your phone'**
+  String get localOnly;
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get offline;
+
+  /// No description provided for @anywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'On a bus, on a plane, anywhere'**
+  String get anywhere;
+
+  /// No description provided for @optionalModel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI model, optional'**
+  String get optionalModel;
+
+  /// No description provided for @laterAI.
+  ///
+  /// In en, this message translates to:
+  /// **'Model downloads are coming later. You can start writing now.'**
+  String get laterAI;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get start;
+
+  /// No description provided for @skipAI.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip AI for now'**
+  String get skipAI;
+
+  /// No description provided for @examplePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk 20 minutes\nCall home\nPlan the week'**
+  String get examplePlan;
+
+  /// No description provided for @exampleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Good day'**
+  String get exampleDay;
+
+  /// No description provided for @exampleWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished my work and went for a walk.'**
+  String get exampleWalk;
+
+  /// No description provided for @exampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grateful for slow mornings'**
+  String get exampleTitle;
+
+  /// No description provided for @exampleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea, a quiet house and no alarm.'**
+  String get exampleBody;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @createPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a PIN'**
+  String get createPin;
+
+  /// No description provided for @confirmPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your PIN'**
+  String get confirmPin;
+
+  /// No description provided for @fourDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose four digits you can remember.'**
+  String get fourDigits;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN to open your journal'**
+  String get unlockReason;
+
+  /// No description provided for @biometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint or face'**
+  String get biometrics;
+
+  /// No description provided for @eraseDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase last digit'**
+  String get eraseDigit;
+
+  /// No description provided for @incorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN. Try again.'**
+  String get incorrect;
+
+  /// No description provided for @mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'PINs didn’t match. Start again.'**
+  String get mismatch;
+
+  /// No description provided for @waitPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait before retrying.'**
+  String get waitPin;
+
+  /// No description provided for @bioUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t verify. Use your PIN.'**
+  String get bioUnavailable;
+
+  /// No description provided for @securityError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t access secure storage. Try again.'**
+  String get securityError;
+
+  /// No description provided for @delayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after leaving'**
+  String get delayLabel;
+
+  /// No description provided for @immediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get immediate;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String minutes(int count);
+
+  /// No description provided for @unlockFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock all entries and folders before turning off app lock.'**
+  String get unlockFirst;
+
+  /// No description provided for @lockFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock folder'**
+  String get lockFolder;
+
+  /// No description provided for @unlockFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove folder lock'**
+  String get unlockFolder;
+
+  /// No description provided for @unlockEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove entry lock'**
+  String get unlockEntry;
+
+  /// No description provided for @viewLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'View locked entries'**
+  String get viewLocked;
+
+  /// No description provided for @lockAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and lock this entry?'**
+  String get lockAndSave;
+
+  /// No description provided for @lockInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your PIN or biometrics to view it in Collections. Remove the lock to edit it.'**
+  String get lockInfo;
+
+  /// No description provided for @removeLockInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'This makes the content visible in your journal again.'**
+  String get removeLockInfo;
+
+  /// No description provided for @aiSection.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI'**
+  String get aiSection;
+
+  /// No description provided for @model.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get model;
+
+  /// No description provided for @notInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get notInstalled;
+
+  /// No description provided for @disclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflections are not medical or mental-health advice.'**
+  String get disclaimer;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get daily;
+
+  /// No description provided for @nudges.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak nudges'**
+  String get nudges;
+
+  /// No description provided for @remindText.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a minute to write about your day.'**
+  String get remindText;
+
+  /// No description provided for @nudgeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your writing streak going with a short note.'**
+  String get nudgeText;
+
+  /// No description provided for @permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Check notification and exact alarm permissions, then try again.'**
+  String get permissions;
+
+  /// No description provided for @off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get off;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @system.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get system;
+
+  /// No description provided for @light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get light;
+
+  /// No description provided for @dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get dark;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @khmer.
+  ///
+  /// In en, this message translates to:
+  /// **'ខ្មែរ'**
+  String get khmer;
+
+  /// No description provided for @yourData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get yourData;
+
+  /// No description provided for @exportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get exportBackup;
+
+  /// No description provided for @backupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON or PDF'**
+  String get backupHint;
+
+  /// No description provided for @importBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup'**
+  String get importBackup;
+
+  /// No description provided for @deleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data'**
+  String get deleteAll;
+
+  /// No description provided for @deleteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'All entries, photos, folders, reminders and settings on this device will be erased. This cannot be undone.'**
+  String get deleteWarning;
+
+  /// No description provided for @replaceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Import replaces the current journal, including drafts and photos. Export a backup first if you want to keep it.'**
+  String get replaceWarning;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 12 characters. You’ll need this password to restore the backup.'**
+  String get passwordHint;
+
+  /// No description provided for @repeatPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get repeatPassword;
+
+  /// No description provided for @encryptedBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Password-protected JSON'**
+  String get encryptedBackup;
+
+  /// No description provided for @plainBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Unencrypted JSON'**
+  String get plainBackup;
+
+  /// No description provided for @pdfExport.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF of published text'**
+  String get pdfExport;
+
+  /// No description provided for @pdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Excludes locked entries, drafts and photos.'**
+  String get pdfHint;
+
+  /// No description provided for @plainWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this file can read it. Choose a private location on this device.'**
+  String get plainWarning;
+
+  /// No description provided for @backupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t process the backup. Check the file, password and available storage.'**
+  String get backupError;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get completed;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

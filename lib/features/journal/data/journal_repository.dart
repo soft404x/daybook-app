@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/security/vault.dart';
 import '../../../shared/models/note.dart';
 import '../../insights/domain/statistics.dart';
 
@@ -10,7 +11,13 @@ class JournalRepository {
   JournalRepository(this.db);
   final DaybookDatabase db;
 
-  // Until encrypted access is available, exclude both kinds of locked content.
+  Future<List<Entry>> published() =>
+      (db.select(db.entries)
+            ..where((e) => _visible(e) & e.draft.equals(false))
+            ..orderBy([(e) => OrderingTerm.asc(e.createdAt)]))
+          .get();
+
+  // Ordinary queries never decrypt private records.
   Expression<bool> _visible(Entries e) =>
       e.isLocked.equals(false) &
       (e.collectionId.isNull() |
@@ -120,6 +127,7 @@ class JournalRepository {
   }
 
   Future<int> save({
+    Vault? lockWith,
     int? id,
     required String title,
     required String body,
@@ -223,6 +231,7 @@ class JournalRepository {
       )..where((e) => e.id.equals(replaceDraft))).go();
     }
     await _pruneTags();
+    if (lockWith != null) await lockWith.setEntry(entryId, true);
     return entryId;
   });
 

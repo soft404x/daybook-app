@@ -398,4 +398,242 @@ class StringsKm extends Strings {
   String moodPoint(String date, String mood, String score) {
     return '$date · $mood · $score/5';
   }
+
+  @override
+  String get welcomeTitle => 'កំណត់ហេតុប្រចាំថ្ងៃ។\nឯកជនភាពជាចម្បង។';
+
+  @override
+  String get onPhone => 'រក្សាទុកក្នុងទូរសព្ទអ្នក';
+
+  @override
+  String get noAccount => 'គ្មានគណនី និងគ្មានពពក';
+
+  @override
+  String get localAI => 'AI ដំណើរការលើឧបករណ៍';
+
+  @override
+  String get localOnly => 'ការឆ្លុះបញ្ចាំងនៅក្នុងទូរសព្ទអ្នក';
+
+  @override
+  String get offline => 'ប្រើបានក្រៅបណ្ដាញ';
+
+  @override
+  String get anywhere => 'លើឡានក្រុង លើយន្តហោះ ឬកន្លែងណាក៏បាន';
+
+  @override
+  String get optionalModel => 'ម៉ូដែល AI ជាជម្រើស';
+
+  @override
+  String get laterAI => 'ការទាញយកម៉ូដែលនឹងមានពេលក្រោយ។ អ្នកអាចសរសេរឥឡូវនេះ។';
+
+  @override
+  String get start => 'ចាប់ផ្ដើម';
+
+  @override
+  String get skipAI => 'រំលង AI សិន';
+
+  @override
+  String get examplePlan => 'ដើរ ២០ នាទី\nទូរសព្ទទៅផ្ទះ\nរៀបផែនការសប្ដាហ៍';
+
+  @override
+  String get exampleDay => 'ថ្ងៃល្អ';
+
+  @override
+  String get exampleWalk => 'បញ្ចប់ការងារ ហើយទៅដើរលេង។';
+
+  @override
+  String get exampleTitle => 'អរគុណពេលព្រឹកដ៏ស្ងប់ស្ងាត់';
+
+  @override
+  String get exampleBody => 'តែ ផ្ទះស្ងាត់ និងគ្មានសំឡេងរោទ៍។';
+
+  @override
+  String get welcomeBack => 'សូមស្វាគមន៍មកវិញ';
+
+  @override
+  String get createPin => 'បង្កើតលេខកូដ';
+
+  @override
+  String get confirmPin => 'បញ្ជាក់លេខកូដ';
+
+  @override
+  String get fourDigits => 'ជ្រើសរើសលេខបួនខ្ទង់ដែលអ្នកចងចាំបាន។';
+
+  @override
+  String get unlockReason => 'បញ្ចូលលេខកូដដើម្បីបើកកំណត់ហេតុ';
+
+  @override
+  String get biometrics => 'ប្រើស្នាមម្រាមដៃ ឬមុខ';
+
+  @override
+  String get eraseDigit => 'លុបលេខចុងក្រោយ';
+
+  @override
+  String get incorrect => 'លេខកូដមិនត្រឹមត្រូវ។ សូមព្យាយាមម្ដងទៀត។';
+
+  @override
+  String get mismatch => 'លេខកូដមិនដូចគ្នា។ សូមចាប់ផ្ដើមម្ដងទៀត។';
+
+  @override
+  String get waitPin => 'បានព្យាយាមច្រើនដង។ សូមរង់ចាំមុនព្យាយាមម្ដងទៀត។';
+
+  @override
+  String get bioUnavailable => 'មិនអាចផ្ទៀងផ្ទាត់បានទេ។ សូមប្រើលេខកូដ។';
+
+  @override
+  String get securityError => 'មិនអាចបើកទិន្នន័យសុវត្ថិភាព។ សូមព្យាយាមម្ដងទៀត។';
+
+  @override
+  String get delayLabel => 'ចាក់សោបន្ទាប់ពីចាកចេញ';
+
+  @override
+  String get immediate => 'ភ្លាមៗ';
+
+  @override
+  String minutes(int count) {
+    return '$count នាទី';
+  }
+
+  @override
+  String get unlockFirst => 'សូមដោះសោកំណត់ហេតុ និងថតទាំងអស់មុនបិទការចាក់សោ។';
+
+  @override
+  String get lockFolder => 'ចាក់សោថត';
+
+  @override
+  String get unlockFolder => 'ដោះសោថត';
+
+  @override
+  String get unlockEntry => 'ដោះសោកំណត់ហេតុ';
+
+  @override
+  String get viewLocked => 'មើលកំណត់ហេតុដែលចាក់សោ';
+
+  @override
+  String get lockAndSave => 'រក្សាទុក និងចាក់សោកំណត់ហេតុនេះ?';
+
+  @override
+  String get lockInfo =>
+      'ប្រើលេខកូដ ឬជីវមាត្រដើម្បីមើលនៅក្នុងបណ្ដុំ។ ដោះសោដើម្បីកែសម្រួល។';
+
+  @override
+  String get removeLockInfo => 'មាតិកានឹងបង្ហាញក្នុងកំណត់ហេតុវិញ។';
+
+  @override
+  String get aiSection => 'AI លើឧបករណ៍';
+
+  @override
+  String get model => 'ម៉ូដែល';
+
+  @override
+  String get notInstalled => 'មិនទាន់ដំឡើង';
+
+  @override
+  String get disclaimer =>
+      'ការឆ្លុះបញ្ចាំងមិនមែនជាដំបូន្មានវេជ្ជសាស្ត្រ ឬសុខភាពផ្លូវចិត្តទេ។';
+
+  @override
+  String get reminders => 'ការរំលឹក';
+
+  @override
+  String get daily => 'រំលឹកប្រចាំថ្ងៃ';
+
+  @override
+  String get nudges => 'រំលឹកការសរសេរជាប់គ្នា';
+
+  @override
+  String get remindText => 'ចំណាយមួយនាទីសរសេរអំពីថ្ងៃរបស់អ្នក។';
+
+  @override
+  String get nudgeText => 'រក្សាការសរសេរជាប់គ្នាដោយកំណត់ត្រាខ្លី។';
+
+  @override
+  String get permissions =>
+      'សូមពិនិត្យសិទ្ធិជូនដំណឹង និងម៉ោងរោទ៍ រួចព្យាយាមម្ដងទៀត។';
+
+  @override
+  String get off => 'បិទ';
+
+  @override
+  String get appearance => 'រូបរាង';
+
+  @override
+  String get theme => 'ស្បែក';
+
+  @override
+  String get language => 'ភាសា';
+
+  @override
+  String get system => 'តាមប្រព័ន្ធ';
+
+  @override
+  String get light => 'ភ្លឺ';
+
+  @override
+  String get dark => 'ងងឹត';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get khmer => 'ខ្មែរ';
+
+  @override
+  String get yourData => 'ទិន្នន័យរបស់អ្នក';
+
+  @override
+  String get exportBackup => 'នាំចេញឯកសារបម្រុង';
+
+  @override
+  String get backupHint => 'JSON ឬ PDF';
+
+  @override
+  String get importBackup => 'នាំចូលឯកសារបម្រុង';
+
+  @override
+  String get deleteAll => 'លុបទិន្នន័យទាំងអស់';
+
+  @override
+  String get deleteWarning =>
+      'កំណត់ហេតុ រូបថត ថត ការរំលឹក និងការកំណត់ទាំងអស់នឹងត្រូវលុប។ មិនអាចត្រឡប់វិញបានទេ។';
+
+  @override
+  String get replaceWarning =>
+      'ការនាំចូលនឹងជំនួសកំណត់ហេតុបច្ចុប្បន្ន រួមទាំងព្រាង និងរូបថត។ សូមនាំចេញជាមុនបើចង់រក្សាទុក។';
+
+  @override
+  String get passwordLabel => 'ពាក្យសម្ងាត់ឯកសារបម្រុង';
+
+  @override
+  String get passwordHint =>
+      'ប្រើយ៉ាងតិច ១២ តួ។ អ្នកត្រូវការពាក្យសម្ងាត់នេះដើម្បីស្ដារឡើងវិញ។';
+
+  @override
+  String get repeatPassword => 'បញ្ចូលពាក្យសម្ងាត់ម្ដងទៀត';
+
+  @override
+  String get encryptedBackup => 'JSON ការពារដោយពាក្យសម្ងាត់';
+
+  @override
+  String get plainBackup => 'JSON មិនបានអ៊ិនគ្រីប';
+
+  @override
+  String get pdfExport => 'PDF អត្ថបទដែលបានបោះពុម្ព';
+
+  @override
+  String get pdfHint => 'មិនរួមបញ្ចូលកំណត់ហេតុចាក់សោ ព្រាង និងរូបថត។';
+
+  @override
+  String get plainWarning =>
+      'អ្នកដែលមានឯកសារនេះអាចអានបាន។ ជ្រើសរើសទីតាំងឯកជនលើឧបករណ៍។';
+
+  @override
+  String get backupError =>
+      'មិនអាចដំណើរការបានទេ។ សូមពិនិត្យឯកសារ ពាក្យសម្ងាត់ និងទំហំផ្ទុក។';
+
+  @override
+  String get completed => 'រួចរាល់';
+
+  @override
+  String get continueAction => 'បន្ត';
 }

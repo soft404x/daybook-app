@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../features/settings/presentation/settings_page.dart';
+import '../../features/settings/data/preferences.dart';
 import '../../features/insights/presentation/insights_cubit.dart';
 import '../../features/insights/presentation/insights_page.dart';
 import '../../features/calendar/presentation/calendar_cubit.dart';
@@ -80,6 +82,15 @@ GoRouter createRouter(GetIt services) => GoRouter(
                   ? BlocProvider(
                       create: (_) => InsightsCubit(services(), services()),
                       child: const InsightsPage(),
+                    )
+                  : tab == DaybookTab.settings
+                  ? BlocProvider.value(
+                      value: services<PreferencesCubit>(),
+                      child: SettingsPage(
+                        backups: services(),
+                        reminders: services(),
+                        journal: services(),
+                      ),
                     )
                   : _Placeholder(tab),
             ),
