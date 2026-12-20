@@ -49,7 +49,28 @@ class _PinPageState extends State<PinPage> {
   late bool setup = widget.mode == PinMode.setup;
   String digits = '';
   String? first, error;
-  bool busy = false;
+  bool busy = false, bioReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _probeBiometrics();
+  }
+
+  // Only offer biometrics when the OS says the sensor works and is enrolled.
+  // A broken or disabled Face ID camera reports no available biometrics.
+  Future<void> _probeBiometrics() async {
+    try {
+      final auth = LocalAuthentication();
+      final ready =
+          await auth.isDeviceSupported() &&
+          (await auth.getAvailableBiometrics()).isNotEmpty;
+      if (mounted) setState(() => bioReady = ready);
+    } catch (_) {
+      if (mounted) setState(() => bioReady = false);
+    }
+  }
+
   Future<void> _verify({bool bio = false}) async {
     if (busy) return;
     final prefs = context.read<PreferencesCubit>();
@@ -90,6 +111,18 @@ class _PinPageState extends State<PinPage> {
       if (mounted) widget.success();
     } on PinDelay {
       error = s.waitPin;
+    } on LocalAuthException catch (e) {
+      final dismissed =
+          e.code == LocalAuthExceptionCode.userCanceled ||
+          e.code == LocalAuthExceptionCode.systemCanceled;
+      if (bio && !dismissed) {
+        error = s.bioUnavailable;
+        if (e.code == LocalAuthExceptionCode.noBiometricHardware ||
+            e.code == LocalAuthExceptionCode.noBiometricsEnrolled ||
+            e.code == LocalAuthExceptionCode.biometricLockout) {
+          bioReady = false;
+        }
+      }
     } catch (_) {
       error = bio ? s.bioUnavailable : s.securityError;
     } finally {
@@ -237,7 +270,7 @@ class _PinPageState extends State<PinPage> {
             children: [for (final code in row) _key(context, code)],
           ),
         ),
-      if (!setup)
+      if (!setup && bioReady)
         TextButton(
           onPressed: busy ? null : () => _verify(bio: true),
           child: Text(s.biometrics),
@@ -250,7 +283,7 @@ class _PinPageState extends State<PinPage> {
     if (code < 0) {
       return SizedBox.square(
         dimension: T.keySize,
-        child: code == -1 && setup
+        child: code == -1 && (setup || !bioReady)
             ? null
             : JournalAction(
                 code == -1 ? 'biometric' : 'erase',
