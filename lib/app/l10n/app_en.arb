@@ -1,5 +1,7 @@
 {
   "@@locale": "en",
+  "loadingJournal": "Loading your journal",
+  "pinProgress": "{count} of 4 digits entered",
   "app": "Daybook",
   "journal": "Journal",
   "calendar": "Calendar",

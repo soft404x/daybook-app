@@ -162,36 +162,43 @@ class _PinPageState extends State<PinPage> {
                     ),
                   ),
                   const SizedBox(height: T.lg),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: T.edge,
-                    children: [
-                      for (int i = 0; i < 4; i++)
-                        Container(
-                          width: T.edge,
-                          height: T.edge,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: i < digits.length
-                                ? context.tokens.ink
-                                : null,
-                            border: Border.all(
-                              width: T.stroke,
+                  Semantics(
+                    liveRegion: true,
+                    label: s.pinProgress(digits.length),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: T.edge,
+                      children: [
+                        for (int i = 0; i < 4; i++)
+                          Container(
+                            width: T.edge,
+                            height: T.edge,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
                               color: i < digits.length
                                   ? context.tokens.ink
-                                  : context.tokens.muted,
+                                  : null,
+                              border: Border.all(
+                                width: T.stroke,
+                                color: i < digits.length
+                                    ? context.tokens.ink
+                                    : context.tokens.muted,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: T.md),
                   if (error != null)
-                    Text(
-                      error!,
-                      textAlign: TextAlign.center,
-                      style: context.type.bodySmall!.copyWith(
-                        color: Theme.of(context).colorScheme.error,
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        error!,
+                        textAlign: TextAlign.center,
+                        style: context.type.bodySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                   if (busy) const LinearProgressIndicator(),

@@ -100,12 +100,18 @@ class LoadProblem extends StatelessWidget {
   final VoidCallback retry;
   @override
   Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(context.strings.readError),
-        TextButton(onPressed: retry, child: Text(context.strings.retry)),
-      ],
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(T.edge),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(context.strings.readError, textAlign: TextAlign.center),
+          ),
+          TextButton(onPressed: retry, child: Text(context.strings.retry)),
+        ],
+      ),
     ),
   );
 }
@@ -113,7 +119,10 @@ class LoadProblem extends StatelessWidget {
 class NoteSkeleton extends StatelessWidget {
   const NoteSkeleton({super.key});
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
+  Widget build(BuildContext context) => Semantics(
+    label: context.strings.loadingJournal,
+    liveRegion: true,
+    excludeSemantics: true,
     child: Padding(
       padding: const EdgeInsets.all(T.edge),
       child: Container(

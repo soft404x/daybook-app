@@ -1,5 +1,7 @@
 {
   "@@locale": "km",
+  "loadingJournal": "កំពុងបើកកំណត់ហេតុ",
+  "pinProgress": "បានបញ្ចូល {count} ខ្ទង់ក្នុងចំណោម ៤ ខ្ទង់",
   "app": "Daybook",
   "journal": "កំណត់ហេតុ",
   "calendar": "ប្រតិទិន",

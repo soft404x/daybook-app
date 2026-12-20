@@ -56,7 +56,20 @@ class JournalPage extends StatelessWidget {
                     ),
                   ),
                   if (state.moods && state.entries.isEmpty)
-                    SliverToBoxAdapter(child: Center(child: Text(s.noMood))),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(T.edge),
+                        child: Column(
+                          children: [
+                            Text(s.noMood, textAlign: TextAlign.center),
+                            TextButton(
+                              onPressed: () => context.push('/write'),
+                              child: Text(s.newEntry),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
                       T.edge,
@@ -98,27 +111,24 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    return Row(
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(s.journal, style: context.type.headlineMedium),
-              Text(
-                DateFormat(
-                  s.localeName == 'en'
-                      ? 'EEEE, d MMMM'
-                      : DateFormat.MMMMEEEEd(s.localeName).pattern,
-                  s.localeName,
-                ).format(today),
-                style: context.type.bodySmall!.copyWith(
-                  color: context.tokens.muted,
-                ),
-              ),
-            ],
-          ),
+        Text(s.journal, style: context.type.headlineMedium),
+        Text(
+          DateFormat(
+            s.localeName == 'en'
+                ? 'EEEE, d MMMM'
+                : DateFormat.MMMMEEEEd(s.localeName).pattern,
+            s.localeName,
+          ).format(today),
+          style: context.type.bodySmall!.copyWith(color: context.tokens.muted),
         ),
+      ],
+    );
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         JournalAction(
           'search',
           s.search,
@@ -150,6 +160,22 @@ class _Header extends StatelessWidget {
         ),
       ],
     );
+    if (MediaQuery.textScalerOf(context).scale(T.edge) > T.lg) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heading,
+          const SizedBox(height: T.sm),
+          Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: heading),
+        actions,
+      ],
+    );
   }
 }
 
@@ -160,70 +186,87 @@ class _Tiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.strings;
     final select = context.read<JournalCubit>().filter;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: T.gap,
-      children: [
-        for (final (icon, label, active, action)
-            in <(String, String, bool, VoidCallback?)>[
-              ('notes', s.notes, !moods, () => select(false)),
-              (
-                'voice',
-                s.voice,
-                false,
-                () => context.push('/write?voice=true'),
-              ),
-              ('moods', s.moods, moods, () => select(true)),
-              ('folders', s.folders, false, () => context.push('/collections')),
-            ])
-          Expanded(
-            child: Semantics(
-              selected: active,
-              button: true,
-              enabled: action != null,
-              child: InkWell(
-                onTap: action,
-                child: Column(
-                  children: [
-                    Container(
-                      height: T.row,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: active
-                            ? context.tokens.background
-                            : context.tokens.surface,
-                        borderRadius: BorderRadius.circular(T.edge),
-                        border: active
-                            ? Border.all(
-                                color: context.tokens.ink,
-                                width: T.stroke,
-                              )
-                            : null,
-                      ),
-                      child: DaybookIcon(
-                        icon,
-                        color: active
-                            ? context.tokens.ink
-                            : context.tokens.muted,
-                      ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns =
+            MediaQuery.textScalerOf(context).scale(T.tile) * 4 > box.maxWidth
+            ? 2
+            : 4;
+        final width = (box.maxWidth - T.gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: T.gap,
+          runSpacing: T.sm,
+          children: [
+            for (final (icon, label, active, action)
+                in <(String, String, bool, VoidCallback?)>[
+                  ('notes', s.notes, !moods, () => select(false)),
+                  (
+                    'voice',
+                    s.voice,
+                    false,
+                    () => context.push('/write?voice=true'),
+                  ),
+                  ('moods', s.moods, moods, () => select(true)),
+                  (
+                    'folders',
+                    s.folders,
+                    false,
+                    () => context.push('/collections'),
+                  ),
+                ])
+              SizedBox(
+                width: width,
+                child: Semantics(
+                  selected: active,
+                  button: true,
+                  enabled: action != null,
+                  child: InkWell(
+                    onTap: action,
+                    child: Column(
+                      children: [
+                        Container(
+                          height: T.row,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: active
+                                ? context.tokens.background
+                                : context.tokens.surface,
+                            borderRadius: BorderRadius.circular(T.edge),
+                            border: active
+                                ? Border.all(
+                                    color: context.tokens.ink,
+                                    width: T.stroke,
+                                  )
+                                : null,
+                          ),
+                          child: DaybookIcon(
+                            icon,
+                            color: active
+                                ? context.tokens.ink
+                                : context.tokens.muted,
+                          ),
+                        ),
+                        const SizedBox(height: T.xs),
+                        Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: context.type.labelMedium!.copyWith(
+                            color: active
+                                ? context.tokens.ink
+                                : context.tokens.muted,
+                            fontWeight: active
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: T.xs),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: context.type.labelMedium!.copyWith(
-                        color: active
-                            ? context.tokens.ink
-                            : context.tokens.muted,
-                        fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

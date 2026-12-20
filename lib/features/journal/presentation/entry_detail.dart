@@ -238,8 +238,8 @@ class _EditActions extends StatelessWidget {
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(T.row),
-                backgroundColor: T.black,
-                foregroundColor: T.white,
+                backgroundColor: context.tokens.ink,
+                foregroundColor: context.tokens.background,
               ),
               onPressed: () async {
                 final locked = await context.push<bool>('/write?id=$id');
@@ -251,7 +251,7 @@ class _EditActions extends StatelessWidget {
                   }
                 }
               },
-              icon: const DaybookIcon('edit', color: T.white),
+              icon: DaybookIcon('edit', color: context.tokens.background),
               label: Text(s.editEntry),
             ),
           ),

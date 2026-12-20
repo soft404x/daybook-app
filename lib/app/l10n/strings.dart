@@ -94,6 +94,18 @@ abstract class Strings {
     Locale('km'),
   ];
 
+  /// No description provided for @loadingJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your journal'**
+  String get loadingJournal;
+
+  /// No description provided for @pinProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 4 digits entered'**
+  String pinProgress(Object count);
+
   /// No description provided for @app.
   ///
   /// In en, this message translates to:

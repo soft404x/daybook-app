@@ -106,8 +106,8 @@ class _OnboardingState extends State<Onboarding> {
                       onPressed: busy ? null : start,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(T.row),
-                        foregroundColor: T.white,
-                        backgroundColor: T.black,
+                        foregroundColor: context.tokens.background,
+                        backgroundColor: context.tokens.ink,
                       ),
                       child: Text(s.start),
                     ),

@@ -10,6 +10,14 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get loadingJournal => 'Loading your journal';
+
+  @override
+  String pinProgress(Object count) {
+    return '$count of 4 digits entered';
+  }
+
+  @override
   String get app => 'Daybook';
 
   @override

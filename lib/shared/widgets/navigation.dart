@@ -43,18 +43,40 @@ class DaybookNavBar extends StatelessWidget {
         DaybookTokens.sm,
         DaybookTokens.navBottom,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final tab in DaybookTab.values)
-            Expanded(child: _item(context, tab)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final large =
+              MediaQuery.textScalerOf(context).scale(DaybookTokens.row) *
+                  DaybookTab.values.length >
+              box.maxWidth;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final tab in DaybookTab.values)
+                    Expanded(child: _item(context, tab, large)),
+                ],
+              ),
+              if (large)
+                ExcludeSemantics(
+                  child: Text(
+                    selected.label(context.strings),
+                    style: context.type.labelSmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     ),
   );
-  Widget _item(BuildContext context, DaybookTab tab) {
+  Widget _item(BuildContext context, DaybookTab tab, bool large) {
     final active = tab == selected;
-    return Semantics(
+    final item = Semantics(
+      label: large ? tab.label(context.strings) : null,
       button: true,
       selected: active,
       child: InkWell(
@@ -82,19 +104,28 @@ class DaybookNavBar extends StatelessWidget {
                   color: active ? DaybookTokens.white : context.tokens.muted,
                 ),
               ),
-              const SizedBox(height: DaybookTokens.navGap),
-              Text(
-                tab.label(context.strings),
-                textAlign: TextAlign.center,
-                style: context.type.labelSmall!.copyWith(
-                  color: active ? context.tokens.ink : context.tokens.muted,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+              if (!large) ...[
+                const SizedBox(height: DaybookTokens.navGap),
+                Text(
+                  tab.label(context.strings),
+                  textAlign: TextAlign.center,
+                  style: context.type.labelSmall!.copyWith(
+                    color: active ? context.tokens.ink : context.tokens.muted,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
       ),
     );
+    return large
+        ? Tooltip(
+            message: tab.label(context.strings),
+            excludeFromSemantics: true,
+            child: item,
+          )
+        : item;
   }
 }

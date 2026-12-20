@@ -162,7 +162,14 @@ class _CollectionsPageState extends State<CollectionsPage> {
           if (state.folders.isNotEmpty)
             FolderGrid(state)
           else if (state.locked == 0)
-            SliverToBoxAdapter(child: Center(child: Text(s.noLocked))),
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  Text(s.noLocked, textAlign: TextAlign.center),
+                  TextButton(onPressed: reset, child: Text(s.clearFilter)),
+                ],
+              ),
+            ),
         ],
       );
     }
@@ -274,12 +281,12 @@ class _Filters extends StatelessWidget {
                 child: TextButton(
                   style: TextButton.styleFrom(
                     backgroundColor: state.filter == value
-                        ? T.black
+                        ? context.tokens.ink
                         : context.tokens.surface,
                     foregroundColor: state.filter == value
-                        ? T.white
+                        ? context.tokens.background
                         : context.tokens.ink,
-                    minimumSize: const Size(T.target, T.ring),
+                    minimumSize: const Size(T.target, T.target),
                     padding: const EdgeInsets.symmetric(horizontal: T.edge),
                   ),
                   onPressed: () => cubit.filter(value),

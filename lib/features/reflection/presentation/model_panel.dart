@@ -34,28 +34,35 @@ class ModelPanel extends StatelessWidget {
           Text(s.modelSize, style: context.type.titleSmall),
           Text(message, style: context.type.bodySmall),
           if (progress || !installed && state.percent > 0)
-            LinearProgressIndicator(value: state.percent / 100),
+            LinearProgressIndicator(
+              semanticsLabel: s.modelProgress,
+              value: state.percent / 100,
+            ),
           if (!installed && !welcome)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(s.wifiOnly, style: context.type.bodySmall),
-                ),
-                Switch(
-                  value:
-                      context.watch<PreferencesCubit>().state['wifiOnly'] !=
-                      false,
-                  onChanged: progress
-                      ? null
-                      : (value) async {
-                          try {
-                            await manager.prefs.update('wifiOnly', value);
-                          } catch (_) {
-                            if (context.mounted) context.message(s.writeError);
-                          }
-                        },
-                ),
-              ],
+            MergeSemantics(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(s.wifiOnly, style: context.type.bodySmall),
+                  ),
+                  Switch(
+                    value:
+                        context.watch<PreferencesCubit>().state['wifiOnly'] !=
+                        false,
+                    onChanged: progress
+                        ? null
+                        : (value) async {
+                            try {
+                              await manager.prefs.update('wifiOnly', value);
+                            } catch (_) {
+                              if (context.mounted) {
+                                context.message(s.writeError);
+                              }
+                            }
+                          },
+                  ),
+                ],
+              ),
             ),
           Wrap(
             children: [
@@ -74,7 +81,11 @@ class ModelPanel extends StatelessWidget {
               if (!welcome && !progress && state.status != ModelStatus.absent)
                 TextButton(
                   onPressed: () async {
-                    if (!await confirmAction(context, s.delete, s.modelRemove)) {
+                    if (!await confirmAction(
+                      context,
+                      s.delete,
+                      s.modelRemove,
+                    )) {
                       return;
                     }
                     try {

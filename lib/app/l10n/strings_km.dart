@@ -10,6 +10,14 @@ class StringsKm extends Strings {
   StringsKm([String locale = 'km']) : super(locale);
 
   @override
+  String get loadingJournal => 'កំពុងបើកកំណត់ហេតុ';
+
+  @override
+  String pinProgress(Object count) {
+    return 'បានបញ្ចូល $count ខ្ទង់ក្នុងចំណោម ៤ ខ្ទង់';
+  }
+
+  @override
   String get app => 'Daybook';
 
   @override

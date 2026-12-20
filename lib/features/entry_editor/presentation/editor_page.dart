@@ -233,8 +233,8 @@ class _EditorHeader extends StatelessWidget {
                 ? () => c.finish(publish: true)
                 : null,
             style: FilledButton.styleFrom(
-              backgroundColor: T.black,
-              foregroundColor: T.white,
+              backgroundColor: context.tokens.ink,
+              foregroundColor: context.tokens.background,
             ),
             child: Text(s.save),
           ),
@@ -273,7 +273,9 @@ class _WritingPaper extends StatelessWidget {
               readOnly: c.busy,
               style: context.paper(context.type.headlineSmall),
               cursorColor: T.black,
-              decoration: decoration(s.titleHint),
+              decoration: decoration(s.titleHint).copyWith(
+                constraints: const BoxConstraints(minHeight: T.target),
+              ),
               textInputAction: TextInputAction.next,
               onChanged: (v) => c.change(title: v),
               maxLines: null,

@@ -164,22 +164,39 @@ ThemeData daybookTheme(Brightness brightness) {
       labelMedium: style(12),
       labelSmall: style(11),
     ),
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    iconButtonTheme: const IconButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size.square(DaybookTokens.target)),
+      ),
+    ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: black,
       foregroundColor: white,
       elevation: 0,
       shape: RoundedRectangleBorder(
+        side: brightness == Brightness.dark
+            ? BorderSide(color: t.muted)
+            : BorderSide.none,
         borderRadius: BorderRadius.circular(DaybookTokens.fab),
       ),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: const WidgetStatePropertyAll(white),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) &&
+                !states.contains(WidgetState.disabled)
+            ? t.background
+            : white,
+      ),
       trackOutlineWidth: const WidgetStatePropertyAll(0),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
             ? t.line
             : states.contains(WidgetState.selected)
-            ? black
+            ? t.ink
+            : brightness == Brightness.dark
+            ? const Color(0xff72727e)
             : const Color(0xffced0d7),
       ),
     ),

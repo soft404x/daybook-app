@@ -4,6 +4,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Keep upload credentials outside the repository and the app bundle.
+val uploadKeys = listOf("DAYBOOK_KEYSTORE", "DAYBOOK_STORE_PASSWORD", "DAYBOOK_KEY_ALIAS", "DAYBOOK_KEY_PASSWORD")
+val upload = uploadKeys.map { providers.environmentVariable(it).orNull }
+val canSign = upload.all { !it.isNullOrBlank() }
+require(canSign || upload.all { it.isNullOrBlank() }) {
+    "Incomplete Daybook signing configuration. See the Android release instructions."
+}
+
 android {
     namespace = "com.bunleng.daybook"
     compileSdk = 37
@@ -16,7 +24,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.bunleng.daybook"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -30,11 +37,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (canSign) {
+            create("upload") {
+                storeFile = file(upload[0]!!)
+                storePassword = upload[1]
+                keyAlias = upload[2]
+                keyPassword = upload[3]
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (canSign) signingConfigs.getByName("upload") else null
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

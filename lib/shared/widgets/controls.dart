@@ -266,7 +266,10 @@ class SettingsRow extends StatelessWidget {
               ),
             ),
             if (trailing != null)
-              trailing!
+              if (trailing is Switch)
+                Semantics(label: title, child: trailing!)
+              else
+                trailing!
             else if (onTap != null)
               FlipDirection(
                 child: DaybookIcon('next', color: context.tokens.muted),

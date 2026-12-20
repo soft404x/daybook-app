@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
@@ -106,7 +108,11 @@ class _Month extends StatelessWidget {
     final now = DateTime.now();
     return LayoutBuilder(
       builder: (context, box) {
-        final size = MediaQuery.textScalerOf(context).scale(T.dayText);
+        // Keep a full two-digit date and a 48 dp target at larger text sizes.
+        final diameter = max(
+          T.dayCircle,
+          MediaQuery.textScalerOf(context).scale(T.dayText) * 1.5,
+        );
         final grid = Table(
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           children: [
@@ -141,7 +147,7 @@ class _Month extends StatelessWidget {
                           selected: date.day == day,
                           hasEntries: state.days!.containsKey(day),
                           mood: state.mood(day),
-                          size: size,
+                          diameter: diameter,
                         );
                       },
                     ),
@@ -149,7 +155,7 @@ class _Month extends StatelessWidget {
               ),
           ],
         );
-        final minWidth = 7 * (size > T.card ? size * 2 + T.md : T.target);
+        final minWidth = 7 * (diameter + T.gap);
         if (box.maxWidth >= minWidth) return grid;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -168,13 +174,13 @@ class _DayCell extends StatelessWidget {
     required this.selected,
     required this.hasEntries,
     required this.mood,
-    required this.size,
+    required this.diameter,
   });
   final DateTime date;
   final String number;
   final bool today, selected, hasEntries;
   final Mood? mood;
-  final double size;
+  final double diameter;
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
@@ -187,14 +193,15 @@ class _DayCell extends StatelessWidget {
       if (hasEntries) s.entries,
       if (mood != null) context.moodName(mood!),
     ].join(', ');
-    final diameter = size > T.card ? size * 2 : T.dayCircle;
+    void selectDay() => context.read<CalendarCubit>().select(date.day);
     return Semantics(
+      onTap: selectDay,
       button: true,
       selected: selected,
       label: label,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => context.read<CalendarCubit>().select(date.day),
+        onTap: selectDay,
         customBorder: const CircleBorder(),
         child: Center(
           child: Container(
@@ -246,16 +253,19 @@ class _MonthHeader extends StatelessWidget {
     final s = context.strings;
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(s.calendar, style: context.type.headlineMedium),
-            ),
-            OutlinedButton(
-              onPressed: () => cubit.load(DateTime.now()),
-              child: Text(s.today),
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(s.calendar, style: context.type.headlineMedium),
+              OutlinedButton(
+                onPressed: () => cubit.load(DateTime.now()),
+                child: Text(s.today),
+              ),
+            ],
+          ),
         ),
         Row(
           children: [

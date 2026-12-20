@@ -105,6 +105,7 @@ GoRouter createRouter(GetIt services) => GoRouter(
       builder: (_, state) => RepositoryProvider.value(
         value: services<ReflectionService>(),
         child: EditorPage(
+          key: ValueKey(state.uri),
           voice: state.uri.queryParameters["voice"] == "true",
           repository: services(),
           id: int.tryParse(state.uri.queryParameters['id'] ?? ''),
@@ -121,6 +122,7 @@ GoRouter createRouter(GetIt services) => GoRouter(
       builder: (_, state) => RepositoryProvider.value(
         value: services<ReflectionService>(),
         child: EntryDetail(
+          key: ValueKey(state.pathParameters['id']),
           folders: services(),
           repository: services(),
           id: int.tryParse(state.pathParameters['id']!) ?? -1,
