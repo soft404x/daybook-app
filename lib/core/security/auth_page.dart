@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/daybook.dart';
 import '../../features/settings/data/preferences.dart';
+import '../../shared/models/note.dart';
 import '../../shared/widgets/journal_ui.dart';
 import 'protection.dart';
 
@@ -140,11 +141,24 @@ class _PinPageState extends State<PinPage> {
                   else
                     const SizedBox(height: T.xl),
                   const Spacer(),
-                  SvgPicture.asset(
-                    'assets/icons/lockTile.svg',
+                  Container(
                     width: T.lockHero,
                     height: T.lockHero,
-                    excludeFromSemantics: true,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: T.papers[NoteColor.yellow]!.$1,
+                      borderRadius: BorderRadius.circular(T.lg),
+                    ),
+                    child: SvgPicture.asset(
+                      'assets/icons/lock-keyhole.svg',
+                      width: T.xl,
+                      height: T.xl,
+                      colorFilter: const ColorFilter.mode(
+                        T.black,
+                        BlendMode.srcIn,
+                      ),
+                      excludeFromSemantics: true,
+                    ),
                   ),
                   const SizedBox(height: T.edge),
                   Text(
